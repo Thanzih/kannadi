@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { Search, Trash2, Eye, EyeOff, CheckCircle2, XCircle, Pencil, RotateCcw, Eraser } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
@@ -32,7 +32,29 @@ export function UserModerationTable({
   const [resetVotesTarget, setResetVotesTarget] = useState<Profile | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [resettingId, setResettingId] = useState<string | null>(null);
-  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+  const noticeTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimeoutRef.current !== null) {
+        window.clearTimeout(noticeTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const showNotice = (type: 'success' | 'error', message: string) => {
+    setActionNotice({ type, message });
+    if (noticeTimeoutRef.current !== null) {
+      window.clearTimeout(noticeTimeoutRef.current);
+    }
+    noticeTimeoutRef.current = window.setTimeout(() => {
+      setActionNotice(null);
+    }, 4000);
+  };
 
   const today = getKannadiToday();
 
@@ -71,7 +93,7 @@ export function UserModerationTable({
       if (rpcError) {
         if (!isMissingRpcError(rpcError)) {
           console.error('Error toggling opt-in:', rpcError.message);
-          alert(`Failed to update status: ${rpcError.message}`);
+          showNotice('error', `Failed to update status: ${rpcError.message}`);
           return;
         }
 
@@ -82,7 +104,7 @@ export function UserModerationTable({
 
         if (updateError) {
           console.error('Error toggling opt-in:', updateError.message);
-          alert(`Failed to update status: ${updateError.message}`);
+          showNotice('error', `Failed to update status: ${updateError.message}`);
           return;
         }
 
@@ -120,7 +142,7 @@ export function UserModerationTable({
 
       if (error) {
         console.error('Error resetting daily session:', error.message);
-        alert(`Failed to reset daily session: ${error.message}`);
+        showNotice('error', `Failed to reset daily session: ${error.message}`);
       } else {
         await ensureAuditLogSnapshot({
           actor: adminProfile,
@@ -132,8 +154,7 @@ export function UserModerationTable({
           await refreshProfile();
         }
         onRefresh();
-        setActionNotice(`Daily session reset for ${profile.name}.`);
-        setTimeout(() => setActionNotice(null), 4000);
+        showNotice('success', `Daily session reset for ${profile.name}.`);
       }
     } catch (err) {
       console.error('Exception resetting daily session:', err);
@@ -145,9 +166,19 @@ export function UserModerationTable({
   return (
     <div className="space-y-4">
       {actionNotice && (
-        <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium flex items-center space-x-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-          <span>{actionNotice}</span>
+        <div
+          className={`p-3 rounded-2xl border text-xs font-medium flex items-center space-x-2 ${
+            actionNotice.type === 'error'
+              ? 'bg-red-50 border-red-200 text-red-700'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+          }`}
+        >
+          {actionNotice.type === 'error' ? (
+            <XCircle className="w-4 h-4 shrink-0 text-red-600" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+          )}
+          <span>{actionNotice.message}</span>
         </div>
       )}
       {/* Search and Filters Bar */}
@@ -381,8 +412,10 @@ export function UserModerationTable({
         onSuccess={() => {
           onRefresh();
           if (resetVotesTarget) {
-            setActionNotice(`All votes reset for ${resetVotesTarget.name} and Elo ratings recalculated.`);
-            setTimeout(() => setActionNotice(null), 4000);
+            showNotice(
+              'success',
+              `All votes reset for ${resetVotesTarget.name} and Elo ratings recalculated.`
+            );
           }
         }}
       />

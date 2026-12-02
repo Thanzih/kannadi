@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Users, Share2 } from "lucide-react";
+import { Loader2, Users, Share2, Check } from "lucide-react";
 import { MirrorIcon } from "../common/MirrorIcon";
 import { useMatchup } from "../../hooks/useMatchup";
 import { MatchupCard } from "./MatchupCard";
@@ -38,7 +38,17 @@ export function ArenaView({ onViewLeaderboard }: ArenaViewProps) {
     typeof window !== "undefined" ? window.innerWidth >= 768 : false,
   );
   const [previewTarget, setPreviewTarget] = useState<"A" | "B" | null>(null);
+  const [inviteCopied, setInviteCopied] = useState<boolean>(false);
+  const copyTimeoutRef = useRef<number | null>(null);
   const voteSliderRef = useRef<VoteSliderHandle>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Track whether the user completed a live session in this view so confetti fires once
   const wasPlayingRef = useRef<boolean>(false);
@@ -182,14 +192,33 @@ export function ArenaView({ onViewLeaderboard }: ArenaViewProps) {
             </div>
             <div className="pt-2">
               <button
-                onClick={() => {
-                  navigator.clipboard.writeText(window.location.origin);
-                  alert("Invite link copied to clipboard!");
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(window.location.origin);
+                    setInviteCopied(true);
+                    if (copyTimeoutRef.current !== null) {
+                      window.clearTimeout(copyTimeoutRef.current);
+                    }
+                    copyTimeoutRef.current = window.setTimeout(() => {
+                      setInviteCopied(false);
+                    }, 2000);
+                  } catch (err) {
+                    console.error("Failed to copy invite link:", err);
+                  }
                 }}
                 className="w-full py-3 sm:py-3.5 px-4 rounded-2xl bg-linear-to-r from-brand-start via-brand-mid to-brand-end hover:opacity-95 text-white font-extrabold text-xs transition flex items-center justify-center space-x-2 cursor-pointer shadow-lg shadow-brand-500/25 active:scale-98"
               >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Copy Invite Link</span>
+                {inviteCopied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Invite Link Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Copy Invite Link</span>
+                  </>
+                )}
               </button>
             </div>
           </motion.div>
