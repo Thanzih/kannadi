@@ -30,6 +30,10 @@
     color: #0f172a;
   }
 
+  .safe-area-pb {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
   h1,
   h2,
   h3 {

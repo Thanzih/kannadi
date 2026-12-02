@@ -71,8 +71,25 @@ export function ArenaView({ onViewLeaderboard }: ArenaViewProps) {
     Math.round(((currentRound - 1) / maxRounds) * 100),
   );
 
+  const isDuelActive =
+    !isLoading && phase === "playing" && Boolean(candidateA && candidateB);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (containerRef.current) {
+      containerRef.current.scrollTop = 0;
+    }
+  }, [phase, isComplete, isExhausted]);
+
   return (
-    <div className="flex-1 min-h-0 h-full w-full max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col gap-3 sm:gap-4 overflow-hidden selection:bg-brand selection:text-white">
+    <div
+      ref={containerRef}
+      className={`flex-1 min-h-0 h-full w-full max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col gap-3 sm:gap-4 selection:bg-brand selection:text-white ${
+        isDuelActive
+          ? "overflow-hidden overscroll-none"
+          : "overflow-y-auto"
+      }`}
+    >
       {/* Centered Tagline & Progress Header (only during active duel) */}
       {phase === "playing" && (
         <>
@@ -109,7 +126,13 @@ export function ArenaView({ onViewLeaderboard }: ArenaViewProps) {
       )}
 
       {/* Main Viewport */}
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center w-full my-auto overflow-hidden">
+      <div
+        className={`flex-1 flex flex-col items-center w-full ${
+          isDuelActive
+            ? "min-h-0 justify-center my-auto overflow-hidden"
+            : "my-auto justify-center"
+        }`}
+      >
         {/* Loading State */}
         {(isLoading || phase === "checking") && (
           <div className="py-20 flex flex-col items-center space-y-4">

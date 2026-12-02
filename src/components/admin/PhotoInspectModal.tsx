@@ -13,12 +13,12 @@ export function PhotoInspectModal({ target, isOpen, onClose }: PhotoInspectModal
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md overflow-y-auto overscroll-contain">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="relative max-w-lg w-full bg-white border border-slate-200 rounded-[28px] p-5 shadow-2xl space-y-4"
+          className="relative max-w-lg w-full my-auto bg-white border border-slate-200 rounded-[28px] p-5 shadow-2xl space-y-4"
         >
           {/* Close button */}
           <div className="flex items-center justify-between">

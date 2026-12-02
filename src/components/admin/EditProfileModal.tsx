@@ -186,14 +186,14 @@ export function EditProfileModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto overscroll-contain"
       >
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96 }}
           transition={{ duration: 0.18 }}
-          className="w-full max-w-md bg-white border border-slate-200 rounded-[28px] p-6 sm:p-7 shadow-2xl space-y-5"
+          className="w-full max-w-md my-auto bg-white border border-slate-200 rounded-[28px] p-6 sm:p-7 shadow-2xl space-y-5"
         >
           {/* Header */}
           <div className="flex items-center justify-between">

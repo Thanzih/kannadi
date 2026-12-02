@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Trophy, User as UserIcon, Shield, Loader2 } from "lucide-react";
 import { MirrorIcon } from "./components/common/MirrorIcon";
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -16,11 +16,19 @@ function AppContent() {
   const { user, profile, loading, termsAcceptedSession } = useAuth();
   // Default primary screen is the Matchup Arena!
   const [activeTab, setActiveTab] = useState<Tab>("arena");
+  const mainRef = useRef<HTMLElement>(null);
+
+  // Reset scroll position when switching tabs so the next view starts at the top
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+  }, [activeTab]);
 
   // 1. Initial Authentication & Profile Loading
   if (loading) {
     return (
-      <div className="min-h-svh h-svh bg-slate-50 flex flex-col items-center justify-center space-y-4">
+      <div className="min-h-dvh h-dvh bg-slate-50 flex flex-col items-center justify-center space-y-4">
         <div className="animate-pulse flex items-center justify-center">
           <MirrorIcon className="w-14 h-14" useGradient />
         </div>
@@ -47,7 +55,7 @@ function AppContent() {
 
   // 4. Authenticated & Profile Active -> Main App Shell with Bottom Navigation
   return (
-    <div className="min-h-svh h-svh bg-slate-50 text-slate-900 flex flex-col overflow-hidden selection:bg-brand selection:text-white">
+    <div className="min-h-dvh h-dvh bg-slate-50 text-slate-900 flex flex-col overflow-hidden selection:bg-brand selection:text-white">
       {/* Top Brand Header */}
       <header className="sticky top-0 z-30 shrink-0 border-b border-slate-200/80 bg-white/90 backdrop-blur-md shadow-xs">
         <div className="max-w-md sm:max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
@@ -73,6 +81,7 @@ function AppContent() {
 
       {/* Main Viewport Content Area */}
       <main
+        ref={mainRef}
         className={`flex-1 min-h-0 flex flex-col w-full ${activeTab === "arena" ? "overflow-hidden" : "overflow-y-auto"}`}
       >
         {activeTab === "arena" && (

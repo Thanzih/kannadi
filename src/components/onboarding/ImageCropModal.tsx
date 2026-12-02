@@ -466,14 +466,14 @@ export function ImageCropModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto overscroll-contain"
       >
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96 }}
           transition={{ duration: 0.18 }}
-          className="relative w-full max-w-md bg-white border border-slate-200 rounded-[28px] p-5 sm:p-6 shadow-2xl flex flex-col space-y-4 select-none"
+          className="relative w-full max-w-md my-auto bg-white border border-slate-200 rounded-[28px] p-5 sm:p-6 shadow-2xl flex flex-col space-y-4 select-none"
         >
           {/* Header */}
           <div className="flex items-center justify-between">

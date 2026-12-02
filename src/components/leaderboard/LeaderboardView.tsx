@@ -168,7 +168,7 @@ export function LeaderboardView() {
   };
 
   return (
-    <div className="flex-1 w-full max-w-md mx-auto px-4 py-5 pb-28 space-y-4">
+    <div className="flex-1 w-full max-w-md mx-auto px-4 pt-5 pb-8 space-y-4">
       {/* Centered Tab Header */}
       <h1 className="flex items-center justify-center gap-2 font-bold text-lg sm:text-xl tracking-tight text-slate-900">
         <Trophy className="w-5 h-5 text-amber-500" aria-hidden="true" />

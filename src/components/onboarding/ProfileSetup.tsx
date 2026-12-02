@@ -184,12 +184,12 @@ export function ProfileSetup() {
   };
 
   return (
-    <div className="min-h-svh bg-[#f8fafc] text-slate-900 flex flex-col justify-center items-center px-4 py-12 font-sans">
+    <div className="min-h-dvh bg-[#f8fafc] text-slate-900 flex flex-col items-center px-4 py-8 sm:py-12 font-sans overflow-y-auto">
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="w-full max-w-md bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/60"
+        className="w-full max-w-md my-auto bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/60"
       >
         <div className="flex items-center space-x-3 mb-6">
           <MirrorIcon

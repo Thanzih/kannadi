@@ -102,7 +102,7 @@ export function AdminDashboard() {
   // Access Denied Screen if user is not an admin
   if (!profile?.is_admin) {
     return (
-      <div className="min-h-svh bg-slate-50 text-slate-900 flex flex-col items-center justify-center p-4 selection:bg-brand selection:text-white">
+      <div className="min-h-full bg-slate-50 text-slate-900 flex flex-col items-center justify-center p-4 selection:bg-brand selection:text-white">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -140,7 +140,7 @@ export function AdminDashboard() {
 
   return (
     <div className="min-h-svh bg-slate-50 text-slate-900 flex flex-col selection:bg-brand selection:text-white">
-      <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-8 pb-28">
+      <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 pt-8 pb-10 space-y-8">
         {/* Centered Tab Header */}
         <div className="relative flex items-center justify-center">
           <h1 className="flex items-center justify-center gap-2 font-bold text-lg sm:text-xl tracking-tight text-slate-900">

@@ -57,8 +57,8 @@ export function ProfileView() {
   if (!profile) return null;
 
   return (
-    <div className="min-h-full w-full max-w-md mx-auto px-4 py-6 flex flex-col">
-      <div className="w-full my-auto space-y-5">
+    <div className="min-h-full w-full max-w-md mx-auto px-4 pt-6 pb-10 flex flex-col">
+      <div className="w-full my-auto space-y-5 pb-6">
         {/* Centered Tab Header */}
         <h1 className="flex items-center justify-center gap-2 font-bold text-lg sm:text-xl tracking-tight text-slate-900">
           <UserIcon className="w-5 h-5 text-slate-900" aria-hidden="true" />
