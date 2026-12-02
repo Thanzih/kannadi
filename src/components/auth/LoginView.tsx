@@ -1,51 +1,58 @@
-import { useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { CheckCircle2, Crown, Lock, ShieldCheck, Trophy, UserCheck } from 'lucide-react';
-import { MirrorIcon } from '../common/MirrorIcon';
-import { useAuth } from '../../context/AuthContext';
-import { GoogleSignInButton } from './GoogleSignInButton';
+import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  CheckCircle2,
+  Crown,
+  Lock,
+  ShieldCheck,
+  Trophy,
+  UserCheck,
+} from "lucide-react";
+import { MirrorIcon } from "../common/MirrorIcon";
+import { useAuth } from "../../context/AuthContext";
+import { GoogleSignInButton } from "./GoogleSignInButton";
 
 const HOW_IT_WORKS_STEPS = [
   {
-    step: '01',
-    title: 'Enter the Race',
+    step: "01",
+    title: "Enter the Race",
     description:
-      'Sign in with Google and set up your campus profile with your real photo and admission no.',
+      "Sign in with Google and set up your campus profile with your real photo and admission no.",
     icon: UserCheck,
   },
   {
-    step: '02',
-    title: 'Pick Your Favourite',
+    step: "02",
+    title: "Pick Your Favourite",
     description:
-      'Vote in fast King-of-the-Hill matchups where winners stay on to face the next challenger.',
+      "Vote in fast King-of-the-Hill matchups where winners stay on to face the next challenger.",
     icon: Crown,
   },
   {
-    step: '03',
-    title: 'Follow the Ranks',
+    step: "03",
+    title: "Follow the Ranks",
     description:
-      'Every head-to-head vote updates live Elo ratings on the campus leaderboard.',
+      "Every head-to-head vote updates live Elo ratings on the campus leaderboard.",
     icon: Trophy,
   },
 ];
 
 const TRUST_PILLARS = [
   {
-    title: 'Opt-in & real profiles',
+    title: "Opt-in & real profiles",
     description:
-      'Only verified, opted-in students appear in matchups. Upload your own photo to join.',
+      "Only verified, opted-in students appear in matchups. Upload your own photo to join.",
     icon: CheckCircle2,
   },
   {
-    title: 'Permanent entry',
+    title: "Permanent entry",
     description:
-      'Participation is strictly opt-in and irrevocable once your profile is registered.',
+      "Participation is strictly opt-in and irrevocable once your profile is registered.",
     icon: Lock,
   },
   {
-    title: 'Moderated fair play',
+    title: "Moderated fair play",
     description:
-      'Server-side Elo matchmaking and admin moderation protect against spam or impersonation.',
+      "Server-side Elo matchmaking and admin moderation protect against spam or impersonation.",
     icon: ShieldCheck,
   },
 ];
@@ -63,7 +70,9 @@ export function LoginView() {
       await signInWithGoogle();
     } catch (err: unknown) {
       const error = err as Error;
-      setErrorMsg(error.message || 'Failed to initialize Google authentication');
+      setErrorMsg(
+        error.message || "Failed to initialize Google authentication",
+      );
       setIsSigningIn(false);
     }
   };
@@ -74,8 +83,12 @@ export function LoginView() {
       <header className="sticky top-0 z-30 shrink-0 border-b border-slate-200/80 bg-white/90 backdrop-blur-md shadow-xs">
         <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center space-x-2.5 select-none">
-            <MirrorIcon className="w-7 h-7 shrink-0" useGradient aria-hidden="true" />
-            <span className="font-[family-name:var(--font-display)] font-bold text-lg tracking-tight bg-gradient-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] bg-clip-text text-transparent">
+            <MirrorIcon
+              className="w-7 h-7 shrink-0"
+              useGradient
+              aria-hidden="true"
+            />
+            <span className="font-display font-bold text-lg tracking-tight bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] bg-clip-text text-transparent">
               Kannadi
             </span>
           </div>
@@ -90,24 +103,29 @@ export function LoginView() {
 
       <main className="flex-1">
         {/* Section 1: Mobile-First Hero */}
-        <section className="max-w-4xl mx-auto px-4 pt-10 pb-12 sm:pt-16 sm:pb-16">
+        <section className="max-w-4xl mx-auto px-4 py-12 sm:py-16">
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28 }}
-            className="max-w-xl mx-auto space-y-6 text-center"
+            className="max-w-xl mx-auto space-y-8 text-center"
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200/80 text-[#ff5864] text-xs font-bold">
-              <MirrorIcon className="w-3.5 h-3.5" useGradient aria-hidden="true" />
+              <MirrorIcon
+                className="w-3.5 h-3.5"
+                useGradient
+                aria-hidden="true"
+              />
               <span>The Campus Mirror</span>
             </div>
 
             <div className="space-y-3">
-              <h1 className="font-[family-name:var(--font-display)] text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-slate-900">
-                The Hunt for the{' '}
-                <span className="bg-gradient-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] bg-clip-text text-transparent">
+              <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.25] text-slate-900">
+                The Hunt for the
+                <span className="block bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] bg-clip-text text-transparent">
                   Campus Icon
                 </span>
+                of GPMGCM
               </h1>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-md mx-auto">
                 Head-to-head peer matchups. Vote for your favourites and follow
@@ -138,7 +156,7 @@ export function LoginView() {
         <section className="max-w-4xl mx-auto px-4 py-8 sm:py-12 border-t border-slate-200/70">
           <div className="space-y-6">
             <div className="text-center md:text-left space-y-1">
-              <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                 How Kannadi works
               </h2>
               <p className="text-sm text-slate-500">
@@ -147,29 +165,31 @@ export function LoginView() {
             </div>
 
             <ol className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {HOW_IT_WORKS_STEPS.map(({ step, title, description, icon: Icon }) => (
-                <li
-                  key={step}
-                  className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-[#ff5864]">
-                      <Icon className="w-5 h-5" aria-hidden="true" />
+              {HOW_IT_WORKS_STEPS.map(
+                ({ step, title, description, icon: Icon }) => (
+                  <li
+                    key={step}
+                    className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-[#ff5864]">
+                        <Icon className="w-5 h-5" aria-hidden="true" />
+                      </div>
+                      <span className="font-mono text-xs font-bold text-slate-300">
+                        {step}
+                      </span>
                     </div>
-                    <span className="font-mono text-xs font-bold text-slate-300">
-                      {step}
-                    </span>
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-slate-900">
-                      {title}
-                    </h3>
-                    <p className="text-sm text-slate-500 leading-relaxed">
-                      {description}
-                    </p>
-                  </div>
-                </li>
-              ))}
+                    <div className="space-y-1">
+                      <h3 className="font-display text-base font-bold text-slate-900">
+                        {title}
+                      </h3>
+                      <p className="text-sm text-slate-500 leading-relaxed">
+                        {description}
+                      </p>
+                    </div>
+                  </li>
+                ),
+              )}
             </ol>
           </div>
         </section>
@@ -178,7 +198,7 @@ export function LoginView() {
         <section className="max-w-4xl mx-auto px-4 py-8 sm:py-10">
           <div className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
             <div className="space-y-1">
-              <h2 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
                 Built for fair campus play
               </h2>
               <p className="text-sm text-slate-500">
@@ -194,7 +214,7 @@ export function LoginView() {
                     aria-hidden="true"
                   />
                   <div className="space-y-0.5">
-                    <h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-slate-900">
+                    <h3 className="font-display text-sm font-bold text-slate-900">
                       {title}
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
@@ -211,7 +231,7 @@ export function LoginView() {
         <section className="max-w-4xl mx-auto px-4 pt-2 pb-12">
           <div className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/60 text-center space-y-5">
             <div className="space-y-1.5">
-              <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                 Ready to step into the booth?
               </h2>
               <p className="text-sm text-slate-500 max-w-md mx-auto">

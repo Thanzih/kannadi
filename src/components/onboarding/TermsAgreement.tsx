@@ -130,7 +130,7 @@ export function TermsAgreement() {
               disabled={!hasAgreed}
               className={`flex-1 min-h-12 px-5 rounded-2xl font-display text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2 ${
                 hasAgreed
-                  ? "bg-gradient-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white shadow-lg shadow-[#ff5864]/25 cursor-pointer"
+                  ? "bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white shadow-lg shadow-[#ff5864]/25 cursor-pointer"
                   : "bg-slate-100 text-slate-400 cursor-not-allowed"
               }`}
             >

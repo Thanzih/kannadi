@@ -1,9 +1,21 @@
-import { useState, useEffect, useId } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { X, Pencil, Save, Loader2, AlertCircle, ChevronDown } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { useDepartments } from '../../hooks/useDepartments';
-import type { Profile } from '../../types';
+import { useState, useEffect, useId } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import {
+  X,
+  Pencil,
+  Save,
+  Loader2,
+  AlertCircle,
+  ChevronDown,
+} from "lucide-react";
+import { supabase } from "../../lib/supabase";
+import { useAuth } from "../../context/AuthContext";
+import { useDepartments } from "../../hooks/useDepartments";
+import {
+  isMissingRpcError,
+  recordAdminAuditFallback,
+} from "../../utils/auditLog";
+import type { AuditFieldChange, Profile } from "../../types";
 
 interface EditProfileModalProps {
   target: Profile | null;
@@ -12,7 +24,12 @@ interface EditProfileModalProps {
   onSuccess: () => void;
 }
 
-export function EditProfileModal({ target, isOpen, onClose, onSuccess }: EditProfileModalProps) {
+export function EditProfileModal({
+  target,
+  isOpen,
+  onClose,
+  onSuccess,
+}: EditProfileModalProps) {
   const titleId = useId();
   const nameId = useId();
   const collegeIdInputId = useId();
@@ -20,10 +37,11 @@ export function EditProfileModal({ target, isOpen, onClose, onSuccess }: EditPro
   const optedInId = useId();
   const prefersReducedMotion = useReducedMotion();
   const departments = useDepartments();
+  const { profile: adminProfile } = useAuth();
 
-  const [name, setName] = useState<string>('');
-  const [admissionNo, setAdmissionNo] = useState<string>('');
-  const [department, setDepartment] = useState<string>('');
+  const [name, setName] = useState<string>("");
+  const [admissionNo, setAdmissionNo] = useState<string>("");
+  const [department, setDepartment] = useState<string>("");
   const [isOptedIn, setIsOptedIn] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -32,7 +50,7 @@ export function EditProfileModal({ target, isOpen, onClose, onSuccess }: EditPro
     if (isOpen && target) {
       setName(target.name);
       setAdmissionNo(target.college_id);
-      setDepartment(target.department || '');
+      setDepartment(target.department || "");
       setIsOptedIn(target.is_opted_in);
       setErrorMsg(null);
     }
@@ -41,10 +59,10 @@ export function EditProfileModal({ target, isOpen, onClose, onSuccess }: EditPro
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === "Escape") onClose();
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, onClose]);
 
   if (!isOpen || !target) return null;
@@ -59,46 +77,104 @@ export function EditProfileModal({ target, isOpen, onClose, onSuccess }: EditPro
     e.preventDefault();
 
     if (!name.trim()) {
-      setErrorMsg('Full name is required');
+      setErrorMsg("Full name is required");
       return;
     }
     const normalizedAdmissionNo = admissionNo.trim();
     if (!/^\d{4}$/.test(normalizedAdmissionNo)) {
-      setErrorMsg('Admission No. must be a 4-digit number (e.g. 2245)');
+      setErrorMsg("Admission No. must be a 4-digit number (e.g. 2245)");
       return;
     }
     if (!department.trim()) {
-      setErrorMsg('Department is required');
+      setErrorMsg("Department is required");
       return;
     }
 
     setIsSubmitting(true);
     setErrorMsg(null);
 
-    try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          name: name.trim(),
-          college_id: admissionNo.trim().toUpperCase(),
-          department: department.trim(),
-          is_opted_in: isOptedIn,
-        })
-        .eq('id', target.id);
+    const nextName = name.trim();
+    const nextCollegeId = normalizedAdmissionNo.toUpperCase();
+    const nextDept = department.trim();
 
-      if (error) {
-        if (error.code === '23505' || error.message.includes('unique')) {
-          throw new Error('This admission no. is already registered to another account.');
+    try {
+      const { error: rpcError } = await supabase.rpc("admin_update_profile", {
+        p_target_id: target.id,
+        p_name: nextName,
+        p_college_id: nextCollegeId,
+        p_department: nextDept,
+        p_is_opted_in: isOptedIn,
+      });
+
+      if (rpcError) {
+        if (!isMissingRpcError(rpcError)) {
+          if (
+            rpcError.code === "23505" ||
+            rpcError.message.includes("unique")
+          ) {
+            throw new Error(
+              "This admission no. is already registered to another account.",
+            );
+          }
+          throw new Error(rpcError.message);
         }
-        throw new Error(error.message);
+
+        const { error: updateError } = await supabase
+          .from("profiles")
+          .update({
+            name: nextName,
+            college_id: nextCollegeId,
+            department: nextDept,
+            is_opted_in: isOptedIn,
+          })
+          .eq("id", target.id);
+
+        if (updateError) {
+          if (
+            updateError.code === "23505" ||
+            updateError.message.includes("unique")
+          ) {
+            throw new Error(
+              "This admission no. is already registered to another account.",
+            );
+          }
+          throw new Error(updateError.message);
+        }
+
+        const changes: Record<string, AuditFieldChange> = {};
+        if (target.name !== nextName)
+          changes.name = { from: target.name, to: nextName };
+        if (target.college_id !== nextCollegeId)
+          changes.college_id = { from: target.college_id, to: nextCollegeId };
+        if ((target.department || "") !== nextDept)
+          changes.department = {
+            from: target.department || null,
+            to: nextDept,
+          };
+        if (target.is_opted_in !== isOptedIn)
+          changes.is_opted_in = { from: target.is_opted_in, to: isOptedIn };
+
+        if (Object.keys(changes).length > 0) {
+          await recordAdminAuditFallback({
+            actor: adminProfile,
+            action: "EDIT_PROFILE",
+            targetUserId: target.id,
+            details: {
+              target_name: nextName,
+              target_college_id: nextCollegeId,
+              target_department: nextDept,
+              changes,
+            },
+          });
+        }
       }
 
       onSuccess();
       onClose();
     } catch (err: unknown) {
       const error = err as Error;
-      console.error('Error updating profile:', error);
-      setErrorMsg(error.message || 'Failed to update profile.');
+      console.error("Error updating profile:", error);
+      setErrorMsg(error.message || "Failed to update profile.");
     } finally {
       setIsSubmitting(false);
     }
@@ -148,7 +224,10 @@ export function EditProfileModal({ target, isOpen, onClose, onSuccess }: EditPro
               role="alert"
               className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center space-x-2"
             >
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" aria-hidden="true" />
+              <AlertCircle
+                className="w-4 h-4 shrink-0 text-rose-600"
+                aria-hidden="true"
+              />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -186,7 +265,9 @@ export function EditProfileModal({ target, isOpen, onClose, onSuccess }: EditPro
                 maxLength={4}
                 required
                 value={admissionNo}
-                onChange={(e) => setAdmissionNo(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                onChange={(e) =>
+                  setAdmissionNo(e.target.value.replace(/\D/g, "").slice(0, 4))
+                }
                 placeholder="e.g. 2245"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#ff5864] text-sm text-slate-900 font-mono outline-none transition font-medium"
               />
@@ -224,7 +305,10 @@ export function EditProfileModal({ target, isOpen, onClose, onSuccess }: EditPro
             </div>
 
             <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-              <label htmlFor={optedInId} className="text-xs font-semibold text-slate-700 cursor-pointer">
+              <label
+                htmlFor={optedInId}
+                className="text-xs font-semibold text-slate-700 cursor-pointer"
+              >
                 Visible in matchmaking &amp; leaderboard
               </label>
               <input
@@ -248,10 +332,13 @@ export function EditProfileModal({ target, isOpen, onClose, onSuccess }: EditPro
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 min-h-11 py-2.5 rounded-xl bg-gradient-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white text-xs font-bold transition shadow-lg shadow-[#ff5864]/20 flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
+                className="flex-1 min-h-11 py-2.5 rounded-xl bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white text-xs font-bold transition shadow-lg shadow-[#ff5864]/20 flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <Loader2
+                    className="w-4 h-4 animate-spin"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <>
                     <Save className="w-3.5 h-3.5" aria-hidden="true" />

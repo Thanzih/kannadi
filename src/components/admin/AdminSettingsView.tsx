@@ -14,12 +14,25 @@ import {
   Check,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
+import { useAuth } from "../../context/AuthContext";
 import { DEPARTMENTS } from "../../constants/departments";
+import { isMissingRpcError, recordAdminAuditFallback } from "../../utils/auditLog";
+import type { AuditFieldChange } from "../../types";
 
 export function AdminSettingsView() {
+  const { profile: adminProfile } = useAuth();
   const [topCount, setTopCount] = useState<number>(10);
   const [roundsPerSession, setRoundsPerSession] = useState<number>(10);
   const [departments, setDepartments] = useState<string[]>([...DEPARTMENTS]);
+  const [initialSettings, setInitialSettings] = useState<{
+    topCount: number;
+    roundsPerSession: number;
+    departments: string[];
+  }>({
+    topCount: 10,
+    roundsPerSession: 10,
+    departments: [...DEPARTMENTS],
+  });
   const [newDepartment, setNewDepartment] = useState<string>("");
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editingValue, setEditingValue] = useState<string>("");
@@ -37,17 +50,23 @@ export function AdminSettingsView() {
           error.message,
         );
       } else if (data) {
+        let loadedTop = 10;
+        let loadedRounds = 10;
+        let loadedDepts: string[] = [...DEPARTMENTS];
+
         data.forEach((row: { key: string; value: unknown }) => {
           if (
             row.key === "leaderboard_top_count" &&
             typeof row.value === "number"
           ) {
+            loadedTop = row.value;
             setTopCount(row.value);
           }
           if (
             row.key === "rounds_per_session" &&
             typeof row.value === "number"
           ) {
+            loadedRounds = row.value;
             setRoundsPerSession(row.value);
           }
           if (row.key === "departments" && Array.isArray(row.value)) {
@@ -56,9 +75,16 @@ export function AdminSettingsView() {
                 typeof item === "string" && item.trim().length > 0,
             );
             if (valid.length > 0) {
+              loadedDepts = valid;
               setDepartments(valid);
             }
           }
+        });
+
+        setInitialSettings({
+          topCount: loadedTop,
+          roundsPerSession: loadedRounds,
+          departments: loadedDepts,
         });
       }
     } catch (err) {
@@ -146,34 +172,83 @@ export function AdminSettingsView() {
     }
 
     try {
-      const now = new Date().toISOString();
-      const { error: err1 } = await supabase.from("app_settings").upsert({
-        key: "leaderboard_top_count",
-        value: safeTopCount,
-        updated_at: now,
+      const { error: rpcError } = await supabase.rpc("admin_update_settings", {
+        p_leaderboard_top_count: safeTopCount,
+        p_rounds_per_session: safeRounds,
+        p_departments: safeDepartments,
       });
 
-      const { error: err2 } = await supabase.from("app_settings").upsert({
-        key: "rounds_per_session",
-        value: safeRounds,
-        updated_at: now,
-      });
+      if (rpcError) {
+        if (!isMissingRpcError(rpcError)) {
+          throw new Error(rpcError.message);
+        }
 
-      const { error: err3 } = await supabase.from("app_settings").upsert({
-        key: "departments",
-        value: safeDepartments,
-        updated_at: now,
-      });
+        const now = new Date().toISOString();
+        const { error: err1 } = await supabase.from("app_settings").upsert({
+          key: "leaderboard_top_count",
+          value: safeTopCount,
+          updated_at: now,
+        });
 
-      if (err1 || err2 || err3) {
-        throw new Error(
-          (err1 || err2 || err3)?.message || "Failed to save settings",
-        );
+        const { error: err2 } = await supabase.from("app_settings").upsert({
+          key: "rounds_per_session",
+          value: safeRounds,
+          updated_at: now,
+        });
+
+        const { error: err3 } = await supabase.from("app_settings").upsert({
+          key: "departments",
+          value: safeDepartments,
+          updated_at: now,
+        });
+
+        if (err1 || err2 || err3) {
+          throw new Error(
+            (err1 || err2 || err3)?.message || "Failed to save settings",
+          );
+        }
+
+        const changes: Record<string, AuditFieldChange> = {};
+        if (initialSettings.topCount !== safeTopCount) {
+          changes.leaderboard_top_count = {
+            from: initialSettings.topCount,
+            to: safeTopCount,
+          };
+        }
+        if (initialSettings.roundsPerSession !== safeRounds) {
+          changes.rounds_per_session = {
+            from: initialSettings.roundsPerSession,
+            to: safeRounds,
+          };
+        }
+        if (
+          JSON.stringify(initialSettings.departments) !==
+          JSON.stringify(safeDepartments)
+        ) {
+          changes.departments = {
+            from: initialSettings.departments,
+            to: safeDepartments,
+          };
+        }
+
+        if (Object.keys(changes).length > 0) {
+          await recordAdminAuditFallback({
+            actor: adminProfile,
+            action: "UPDATE_SETTINGS",
+            targetUserId: null,
+            details: { changes },
+          });
+        }
       }
 
       setTopCount(safeTopCount);
       setRoundsPerSession(safeRounds);
       setDepartments(safeDepartments);
+      setInitialSettings({
+        topCount: safeTopCount,
+        roundsPerSession: safeRounds,
+        departments: safeDepartments,
+      });
       setSuccessMsg("Settings updated successfully!");
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err: unknown) {

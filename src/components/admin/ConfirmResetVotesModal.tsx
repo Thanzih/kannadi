@@ -4,6 +4,7 @@ import { X, AlertTriangle, Eraser, Loader2, AlertCircle } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { clearActiveSession } from '../../utils/dailySession';
+import { ensureAuditLogSnapshot } from '../../utils/auditLog';
 import type { Profile } from '../../types';
 
 interface ConfirmResetVotesModalProps {
@@ -19,7 +20,7 @@ export function ConfirmResetVotesModal({
   onClose,
   onSuccess,
 }: ConfirmResetVotesModalProps) {
-  const { user, refreshProfile } = useAuth();
+  const { user, profile: adminProfile, refreshProfile } = useAuth();
   const [reason, setReason] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -52,6 +53,12 @@ export function ConfirmResetVotesModal({
       if (error) {
         throw new Error(error.message);
       }
+
+      await ensureAuditLogSnapshot({
+        actor: adminProfile,
+        action: 'RESET_USER_VOTES',
+        target,
+      });
 
       if (user?.id === target.id) {
         clearActiveSession(target.id);

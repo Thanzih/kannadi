@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, AlertTriangle, Trash2, Loader2, AlertCircle } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { useAuth } from '../../context/AuthContext';
+import { ensureAuditLogSnapshot } from '../../utils/auditLog';
 import type { Profile } from '../../types';
 
 interface ConfirmPurgeModalProps {
@@ -12,6 +14,7 @@ interface ConfirmPurgeModalProps {
 }
 
 export function ConfirmPurgeModal({ target, isOpen, onClose, onSuccess }: ConfirmPurgeModalProps) {
+  const { profile: adminProfile } = useAuth();
   const [reason, setReason] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -37,6 +40,12 @@ export function ConfirmPurgeModal({ target, isOpen, onClose, onSuccess }: Confir
       if (error) {
         throw new Error(error.message);
       }
+
+      await ensureAuditLogSnapshot({
+        actor: adminProfile,
+        action: 'DELETE_PROFILE',
+        target,
+      });
 
       onSuccess();
       onClose();

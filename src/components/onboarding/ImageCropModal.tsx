@@ -1,6 +1,6 @@
-import { useState, useRef, useEffect, useCallback, useId } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ZoomIn, ZoomOut, RotateCcw, Check, X, Crop } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback, useId } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ZoomIn, ZoomOut, RotateCcw, Check, X, Crop } from "lucide-react";
 
 interface ImageCropModalProps {
   imageSrc: string | null;
@@ -41,7 +41,10 @@ export function ImageCropModal({
   const [minZoom, setMinZoom] = useState<number>(1);
   const [pan, setPan] = useState<Point>({ x: 0, y: 0 });
   const [isInteracting, setIsInteracting] = useState<boolean>(false);
-  const [naturalDimensions, setNaturalDimensions] = useState<{ width: number; height: number }>({
+  const [naturalDimensions, setNaturalDimensions] = useState<{
+    width: number;
+    height: number;
+  }>({
     width: 0,
     height: 0,
   });
@@ -54,7 +57,10 @@ export function ImageCropModal({
   const zoomRef = useRef<number>(1);
   const minZoomRef = useRef<number>(1);
   const panRef = useRef<Point>({ x: 0, y: 0 });
-  const naturalRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
+  const naturalRef = useRef<{ width: number; height: number }>({
+    width: 0,
+    height: 0,
+  });
   const cropSizeRef = useRef<number>(280);
 
   const activePointersRef = useRef<Map<number, Point>>(new Map());
@@ -93,7 +99,7 @@ export function ImageCropModal({
       const boundedZoom = clamp(
         nextZoom,
         minZoomRef.current,
-        minZoomRef.current * MAX_ZOOM_MULTIPLIER
+        minZoomRef.current * MAX_ZOOM_MULTIPLIER,
       );
       const boundedPan = clampPan(nextPan, boundedZoom);
 
@@ -102,7 +108,7 @@ export function ImageCropModal({
       setZoom(boundedZoom);
       setPan(boundedPan);
     },
-    [clampPan]
+    [clampPan],
   );
 
   const zoomAtPoint = useCallback(
@@ -111,7 +117,7 @@ export function ImageCropModal({
       const boundedZoom = clamp(
         nextZoom,
         minZoomRef.current,
-        minZoomRef.current * MAX_ZOOM_MULTIPLIER
+        minZoomRef.current * MAX_ZOOM_MULTIPLIER,
       );
       if (oldZoom <= 0) return;
 
@@ -122,7 +128,7 @@ export function ImageCropModal({
       };
       commitTransform(boundedZoom, nextPan);
     },
-    [commitTransform]
+    [commitTransform],
   );
 
   const resetView = useCallback(() => {
@@ -145,7 +151,7 @@ export function ImageCropModal({
 
       const boxSize = Math.max(
         200,
-        Math.min(window.innerWidth - 64, window.innerHeight - 280, 320)
+        Math.min(window.innerWidth - 64, window.innerHeight - 280, 320),
       );
       cropSizeRef.current = boxSize;
       setCropSize(boxSize);
@@ -173,7 +179,7 @@ export function ImageCropModal({
       if (!nw || !nh) return;
       const boxSize = Math.max(
         200,
-        Math.min(window.innerWidth - 64, window.innerHeight - 280, 320)
+        Math.min(window.innerWidth - 64, window.innerHeight - 280, 320),
       );
       const prevMin = minZoomRef.current;
       const newMin = Math.max(boxSize / nw, boxSize / nh);
@@ -190,8 +196,8 @@ export function ImageCropModal({
       });
     };
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, [isOpen, commitTransform]);
 
   // Native non-passive wheel listener for smooth focal-point zoom
@@ -212,18 +218,18 @@ export function ImageCropModal({
       zoomAtPoint(zoomRef.current * factor, focalPoint);
     };
 
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
   }, [isOpen, zoomAtPoint]);
 
   // Escape key to close modal
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === "Escape") onClose();
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, onClose]);
 
   const getLocalPoint = (clientX: number, clientY: number): Point => {
@@ -236,7 +242,7 @@ export function ImageCropModal({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
     e.currentTarget.setPointerCapture(e.pointerId);
 
     const point = { x: e.clientX, y: e.clientY };
@@ -274,13 +280,17 @@ export function ImageCropModal({
       const midScreen = getMidpoint(pointers[0], pointers[1]);
       const midLocal = getLocalPoint(midScreen.x, midScreen.y);
 
-      const { distance: startDist, zoom: startZoom, pan: startPan, midpoint: startMid } =
-        pinchStartRef.current;
+      const {
+        distance: startDist,
+        zoom: startZoom,
+        pan: startPan,
+        midpoint: startMid,
+      } = pinchStartRef.current;
 
       const nextZoom = clamp(
         startZoom * (dist / startDist),
         minZoomRef.current,
-        minZoomRef.current * MAX_ZOOM_MULTIPLIER
+        minZoomRef.current * MAX_ZOOM_MULTIPLIER,
       );
       const ratio = nextZoom / startZoom;
 
@@ -358,33 +368,45 @@ export function ImageCropModal({
   const handleViewportKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const step = e.shiftKey ? 24 : 10;
     switch (e.key) {
-      case 'ArrowLeft':
+      case "ArrowLeft":
         e.preventDefault();
-        commitTransform(zoomRef.current, { x: panRef.current.x - step, y: panRef.current.y });
+        commitTransform(zoomRef.current, {
+          x: panRef.current.x - step,
+          y: panRef.current.y,
+        });
         break;
-      case 'ArrowRight':
+      case "ArrowRight":
         e.preventDefault();
-        commitTransform(zoomRef.current, { x: panRef.current.x + step, y: panRef.current.y });
+        commitTransform(zoomRef.current, {
+          x: panRef.current.x + step,
+          y: panRef.current.y,
+        });
         break;
-      case 'ArrowUp':
+      case "ArrowUp":
         e.preventDefault();
-        commitTransform(zoomRef.current, { x: panRef.current.x, y: panRef.current.y - step });
+        commitTransform(zoomRef.current, {
+          x: panRef.current.x,
+          y: panRef.current.y - step,
+        });
         break;
-      case 'ArrowDown':
+      case "ArrowDown":
         e.preventDefault();
-        commitTransform(zoomRef.current, { x: panRef.current.x, y: panRef.current.y + step });
+        commitTransform(zoomRef.current, {
+          x: panRef.current.x,
+          y: panRef.current.y + step,
+        });
         break;
-      case '+':
-      case '=':
+      case "+":
+      case "=":
         e.preventDefault();
         zoomAtPoint(zoomRef.current * 1.15);
         break;
-      case '-':
-      case '_':
+      case "-":
+      case "_":
         e.preventDefault();
         zoomAtPoint(zoomRef.current / 1.15);
         break;
-      case '0':
+      case "0":
         e.preventDefault();
         resetView();
         break;
@@ -394,12 +416,12 @@ export function ImageCropModal({
   const handleApplyCrop = useCallback(() => {
     if (!imageSrc || !naturalRef.current.width) return;
 
-    const canvas = document.createElement('canvas');
+    const canvas = document.createElement("canvas");
     const outputSize = 1000;
     canvas.width = outputSize;
     canvas.height = outputSize;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
     const img = imgRef.current;
     if (!ctx || !img) return;
 
@@ -420,7 +442,7 @@ export function ImageCropModal({
     const srcH = Math.min(nh - srcY, box / currentZoom);
 
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, outputSize, outputSize);
 
     canvas.toBlob(
@@ -431,8 +453,8 @@ export function ImageCropModal({
           onClose();
         }
       },
-      'image/jpeg',
-      0.92
+      "image/jpeg",
+      0.92,
     );
   }, [imageSrc, onCropComplete, onClose]);
 
@@ -460,7 +482,10 @@ export function ImageCropModal({
                 <Crop className="w-4 h-4" aria-hidden="true" />
               </div>
               <div>
-                <h3 id={titleId} className="font-bold text-slate-900 text-sm sm:text-base">
+                <h3
+                  id={titleId}
+                  className="font-bold text-slate-900 text-sm sm:text-base"
+                >
                   Adjust Photo Crop
                 </h3>
                 <p className="text-[11px] text-slate-400">
@@ -501,8 +526,8 @@ export function ImageCropModal({
                 width: naturalDimensions.width * zoom,
                 height: naturalDimensions.height * zoom,
                 transform: `translate3d(${pan.x}px, ${pan.y}px, 0)`,
-                maxWidth: 'none',
-                willChange: 'transform',
+                maxWidth: "none",
+                willChange: "transform",
               }}
               className="pointer-events-none select-none"
             />
@@ -513,14 +538,14 @@ export function ImageCropModal({
                 style={{
                   width: cropSize,
                   height: cropSize,
-                  boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.65)',
+                  boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.65)",
                 }}
                 className="relative border-2 border-white/90 rounded-2xl overflow-hidden shadow-2xl"
               >
                 {/* Rule-of-thirds 3x3 grid (brighter while interacting) */}
                 <div
                   className={`absolute inset-0 grid grid-cols-3 grid-rows-3 transition-opacity duration-150 ${
-                    isInteracting ? 'opacity-55' : 'opacity-25'
+                    isInteracting ? "opacity-55" : "opacity-25"
                   }`}
                 >
                   <div className="border-r border-b border-white" />
@@ -546,7 +571,9 @@ export function ImageCropModal({
           <div className="space-y-1.5 px-1">
             <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
               <span className="flex items-center space-x-1.5">
-                <span className="text-[11px] font-semibold text-slate-600">Zoom</span>
+                <span className="text-[11px] font-semibold text-slate-600">
+                  Zoom
+                </span>
                 <span className="text-[11px] font-mono text-slate-400">
                   {zoomMultiplier.toFixed(1)}x
                 </span>
@@ -608,7 +635,7 @@ export function ImageCropModal({
             <button
               type="button"
               onClick={handleApplyCrop}
-              className="min-h-11 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white font-bold text-xs transition shadow-md shadow-rose-500/20 flex items-center justify-center space-x-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2"
+              className="min-h-11 py-2.5 px-4 rounded-xl bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white font-bold text-xs transition shadow-md shadow-rose-500/20 flex items-center justify-center space-x-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2"
             >
               <Check className="w-4 h-4" aria-hidden="true" />
               <span>Apply Crop</span>

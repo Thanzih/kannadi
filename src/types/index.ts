@@ -25,13 +25,44 @@ export interface Vote {
   created_at: string;
 }
 
+export type AdminActionType =
+  | 'DELETE_PROFILE'
+  | 'RESET_USER_VOTES'
+  | 'RESET_DAILY_SESSION'
+  | 'TOGGLE_VISIBILITY'
+  | 'EDIT_PROFILE'
+  | 'UPDATE_SETTINGS';
+
+export interface AuditFieldChange {
+  from: unknown;
+  to: unknown;
+}
+
+export interface AdminLogDetails {
+  actor_name?: string;
+  actor_college_id?: string | null;
+  target_name?: string;
+  target_college_id?: string | null;
+  target_department?: string | null;
+  reason?: string;
+  votes_deleted?: number;
+  previous_opted_in?: boolean;
+  is_opted_in?: boolean;
+  changes?: Record<string, AuditFieldChange>;
+  [key: string]: unknown;
+}
+
 export interface AdminLog {
   id: number;
   admin_id: string | null;
-  action: 'DELETE_PROFILE' | 'TOGGLE_VISIBILITY' | 'RESET_DAILY_SESSION' | 'RESET_USER_VOTES' | string;
+  action: AdminActionType | string;
   target_user_id: string | null;
-  details: Record<string, unknown>;
+  details: AdminLogDetails;
   created_at: string;
+  admin_profile?: {
+    name: string;
+    college_id: string;
+  } | null;
 }
 
 export interface MatchupCandidate {

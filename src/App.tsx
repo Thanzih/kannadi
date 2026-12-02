@@ -56,7 +56,7 @@ function AppContent() {
             className="flex items-center space-x-2.5 cursor-pointer select-none"
           >
             <MirrorIcon className="w-7 h-7" useGradient />
-            <span className="font-[family-name:var(--font-display)] font-bold text-lg tracking-tight bg-gradient-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] bg-clip-text text-transparent">
+            <span className="font-display font-bold text-lg tracking-tight bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] bg-clip-text text-transparent">
               Kannadi
             </span>
           </div>

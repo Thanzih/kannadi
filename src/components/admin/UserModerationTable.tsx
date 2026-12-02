@@ -3,6 +3,7 @@ import { Search, Trash2, Eye, EyeOff, CheckCircle2, XCircle, Pencil, RotateCcw, 
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { getKannadiToday, clearActiveSession } from '../../utils/dailySession';
+import { isMissingRpcError, recordAdminAuditFallback, ensureAuditLogSnapshot } from '../../utils/auditLog';
 import type { Profile } from '../../types';
 import { ConfirmPurgeModal } from './ConfirmPurgeModal';
 import { ConfirmResetVotesModal } from './ConfirmResetVotesModal';
@@ -20,7 +21,7 @@ export function UserModerationTable({
   voteCounts = {},
   onRefresh,
 }: UserModerationTableProps) {
-  const { user, refreshProfile } = useAuth();
+  const { user, profile: adminProfile, refreshProfile } = useAuth();
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedDept, setSelectedDept] = useState<string>('All');
 
@@ -58,20 +59,48 @@ export function UserModerationTable({
   }, [profiles, searchQuery, selectedDept]);
 
   // Toggle profile visibility
-  const handleToggleOptIn = async (profile: Profile) => {
-    setUpdatingId(profile.id);
+  const handleToggleOptIn = async (targetProfile: Profile) => {
+    const nextOptedIn = !targetProfile.is_opted_in;
+    setUpdatingId(targetProfile.id);
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ is_opted_in: !profile.is_opted_in })
-        .eq('id', profile.id);
+      const { error: rpcError } = await supabase.rpc('admin_toggle_visibility', {
+        p_target_id: targetProfile.id,
+        p_is_opted_in: nextOptedIn,
+      });
 
-      if (error) {
-        console.error('Error toggling opt-in:', error.message);
-        alert(`Failed to update status: ${error.message}`);
-      } else {
-        onRefresh();
+      if (rpcError) {
+        if (!isMissingRpcError(rpcError)) {
+          console.error('Error toggling opt-in:', rpcError.message);
+          alert(`Failed to update status: ${rpcError.message}`);
+          return;
+        }
+
+        const { error: updateError } = await supabase
+          .from('profiles')
+          .update({ is_opted_in: nextOptedIn })
+          .eq('id', targetProfile.id);
+
+        if (updateError) {
+          console.error('Error toggling opt-in:', updateError.message);
+          alert(`Failed to update status: ${updateError.message}`);
+          return;
+        }
+
+        await recordAdminAuditFallback({
+          actor: adminProfile,
+          action: 'TOGGLE_VISIBILITY',
+          targetUserId: targetProfile.id,
+          details: {
+            target_name: targetProfile.name,
+            target_college_id: targetProfile.college_id,
+            target_department: targetProfile.department,
+            previous_opted_in: targetProfile.is_opted_in,
+            is_opted_in: nextOptedIn,
+          },
+        });
       }
+
+      onRefresh();
     } catch (err) {
       console.error('Exception updating profile:', err);
     } finally {
@@ -93,6 +122,11 @@ export function UserModerationTable({
         console.error('Error resetting daily session:', error.message);
         alert(`Failed to reset daily session: ${error.message}`);
       } else {
+        await ensureAuditLogSnapshot({
+          actor: adminProfile,
+          action: 'RESET_DAILY_SESSION',
+          target: profile,
+        });
         if (user?.id === profile.id) {
           clearActiveSession(profile.id);
           await refreshProfile();

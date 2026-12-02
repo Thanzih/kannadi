@@ -94,7 +94,7 @@ export function LeaderboardView() {
 
     const rowStyle =
       rank === 1
-        ? "bg-gradient-to-r from-amber-100/90 via-amber-50/80 to-yellow-50/90 border-amber-300 shadow-md shadow-amber-500/10"
+        ? "bg-linear-to-r from-amber-100/90 via-amber-50/80 to-yellow-50/90 border-amber-300 shadow-md shadow-amber-500/10"
         : rank === 2
           ? "bg-white border-amber-200/80 shadow-sm"
           : rank === 3

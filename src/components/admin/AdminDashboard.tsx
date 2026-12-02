@@ -271,7 +271,7 @@ export function AdminDashboard() {
 
             {activeTab === "settings" && <AdminSettingsView />}
 
-            {activeTab === "audit" && <AuditTrailView />}
+            {activeTab === "audit" && <AuditTrailView profiles={profiles} />}
           </>
         )}
       </main>
