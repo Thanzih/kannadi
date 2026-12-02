@@ -1,53 +1,53 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { Trophy, Play, RefreshCw, Users } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { useAuth } from '../../context/AuthContext';
-import type { Profile } from '../../types';
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Trophy, X } from "lucide-react";
+import { supabase } from "../../lib/supabase";
+import { useAuth } from "../../context/AuthContext";
+import type { Profile } from "../../types";
 
-interface LeaderboardViewProps {
-  onEnterArena: () => void;
-  onBackToDashboard?: () => void;
+interface SelectedPhoto {
+  profile: Profile;
+  rank: number;
 }
 
-export function LeaderboardView({ onEnterArena }: LeaderboardViewProps) {
+export function LeaderboardView() {
   const { profile: currentProfile } = useAuth();
   const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [topCountLimit, setTopCountLimit] = useState<number>(20);
+  const [topCountLimit, setTopCountLimit] = useState<number>(10);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [selectedDept, setSelectedDept] = useState<string>('All');
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [selectedDept, setSelectedDept] = useState<string>("All");
+  const [selectedPhoto, setSelectedPhoto] = useState<SelectedPhoto | null>(
+    null,
+  );
 
   const fetchLeaderboard = useCallback(async () => {
     try {
-      // 1. Fetch settings for top count limit
       const { data: settingsData } = await supabase
-        .from('app_settings')
-        .select('*')
-        .eq('key', 'leaderboard_top_count')
+        .from("app_settings")
+        .select("*")
+        .eq("key", "leaderboard_top_count")
         .maybeSingle();
 
-      if (settingsData && typeof settingsData.value === 'number') {
+      if (settingsData && typeof settingsData.value === "number") {
         setTopCountLimit(settingsData.value);
       }
 
-      // 2. Fetch profiles
       const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('is_opted_in', true)
-        .order('elo_rating', { ascending: false });
+        .from("profiles")
+        .select("*")
+        .eq("is_opted_in", true)
+        .gt("matches_played", 0)
+        .order("elo_rating", { ascending: false });
 
       if (error) {
-        console.error('Error fetching leaderboard:', error.message);
+        console.error("Error fetching leaderboard:", error.message);
       } else if (data) {
         setProfiles(data as Profile[]);
       }
     } catch (err) {
-      console.error('Exception fetching leaderboard:', err);
+      console.error("Exception fetching leaderboard:", err);
     } finally {
       setIsLoading(false);
-      setIsRefreshing(false);
     }
   }, []);
 
@@ -55,69 +55,125 @@ export function LeaderboardView({ onEnterArena }: LeaderboardViewProps) {
     fetchLeaderboard();
   }, [fetchLeaderboard]);
 
-  const handleRefresh = () => {
-    setIsRefreshing(true);
-    fetchLeaderboard();
-  };
+  useEffect(() => {
+    if (!selectedPhoto) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedPhoto(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedPhoto]);
 
-  // Distinct departments
   const departments = useMemo(() => {
     const set = new Set<string>();
     profiles.forEach((p) => {
       if (p.department) set.add(p.department.trim());
     });
-    return ['All', ...Array.from(set)];
+    return ["All", ...Array.from(set)];
   }, [profiles]);
 
-  // Filtered profiles
   const filteredProfiles = useMemo(() => {
-    if (selectedDept === 'All') return profiles;
+    if (selectedDept === "All") return profiles;
     return profiles.filter((p) => p.department === selectedDept);
   }, [profiles, selectedDept]);
 
-  // Personal standing
-  const personalStanding = useMemo(() => {
-    if (!currentProfile) return null;
-    const overallIndex = profiles.findIndex((p) => p.id === currentProfile.id);
-    if (overallIndex === -1) return null;
-
-    const rank = overallIndex + 1;
-    const total = profiles.length;
-    const percentile = Math.max(1, Math.round(((total - rank + 1) / total) * 100));
-
-    return { rank, total, percentile };
-  }, [profiles, currentProfile]);
-
-  const podiumCount = Math.min(topCountLimit, 3);
-  const podiumProfiles = useMemo(() => filteredProfiles.slice(0, podiumCount), [filteredProfiles, podiumCount]);
-  const gridProfiles = useMemo(
-    () => filteredProfiles.slice(podiumCount, topCountLimit),
-    [filteredProfiles, podiumCount, topCountLimit]
+  const topProfiles = useMemo(
+    () => filteredProfiles.slice(0, topCountLimit),
+    [filteredProfiles, topCountLimit],
   );
 
-  return (
-    <div className="flex-1 w-full max-w-4xl mx-auto px-4 py-6 pb-36 space-y-6">
-      {/* Header Bar */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center space-x-2">
-            <Trophy className="w-6 h-6 text-amber-500" />
-            <span>Campus Standings</span>
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5 font-medium">
-            Live rankings &bull; {profiles.length} registered students
+  const trailingUserRow = useMemo(() => {
+    if (!currentProfile) return null;
+    const index = filteredProfiles.findIndex((p) => p.id === currentProfile.id);
+    if (index === -1 || index < topCountLimit) return null;
+    return { profile: filteredProfiles[index], rank: index + 1 };
+  }, [filteredProfiles, currentProfile, topCountLimit]);
+
+  const renderRow = (p: Profile, rank: number) => {
+    const isCurrentUser = currentProfile?.id === p.id;
+
+    const rowStyle =
+      rank === 1
+        ? "bg-gradient-to-r from-amber-100/90 via-amber-50/80 to-yellow-50/90 border-amber-300 shadow-md shadow-amber-500/10"
+        : rank === 2
+          ? "bg-white border-amber-200/80 shadow-sm"
+          : rank === 3
+            ? "bg-white border-orange-200/80 shadow-sm"
+            : "bg-white border-slate-200/90 shadow-sm";
+
+    const rankBadgeStyle =
+      rank === 1
+        ? "bg-gradient-to-br from-amber-400 to-amber-500 text-slate-950 shadow-sm shadow-amber-500/30"
+        : rank === 2
+          ? "bg-amber-100 text-amber-900"
+          : rank === 3
+            ? "bg-orange-100 text-orange-900"
+            : "bg-slate-100 text-slate-600";
+
+    const rankEmoji =
+      rank === 1 ? "👑" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null;
+
+    return (
+      <button
+        key={p.id}
+        type="button"
+        onClick={() => setSelectedPhoto({ profile: p, rank })}
+        className={`w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#ff5864] ${rowStyle} ${
+          isCurrentUser ? "ring-2 ring-[#ff5864]/40" : ""
+        }`}
+      >
+        {/* Rank Badge */}
+        <div
+          className={`w-8 h-8 rounded-xl flex items-center justify-center font-mono font-black text-xs shrink-0 ${rankBadgeStyle}`}
+        >
+          {rank}
+        </div>
+
+        {/* Thumbnail */}
+        <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-slate-200/80 bg-slate-100">
+          <img
+            src={p.photo_url}
+            alt={p.name}
+            className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+          />
+        </div>
+
+        {/* Student Details */}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <p className="font-display text-sm font-bold text-slate-900 truncate">
+              {p.name}
+            </p>
+            {isCurrentUser && (
+              <span className="px-1.5 py-0.5 rounded-md bg-rose-50 text-[#ff5864] border border-rose-200 text-[10px] font-bold shrink-0">
+                You
+              </span>
+            )}
+          </div>
+          <p className="text-[11px] text-slate-500 truncate">
+            {p.department || "General Department"}
           </p>
         </div>
 
-        <button
-          onClick={handleRefresh}
-          disabled={isRefreshing}
-          className="p-2.5 rounded-2xl bg-white border border-slate-200 text-slate-500 hover:text-slate-900 shadow-sm transition cursor-pointer"
-          title="Refresh Standings"
-        >
-          <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#ff5864]' : ''}`} />
-        </button>
-      </div>
+        {rankEmoji && (
+          <span
+            className="text-xl leading-none shrink-0 pr-1 select-none"
+            aria-hidden="true"
+          >
+            {rankEmoji}
+          </span>
+        )}
+      </button>
+    );
+  };
+
+  return (
+    <div className="flex-1 w-full max-w-md mx-auto px-4 py-5 pb-28 space-y-4">
+      {/* Centered Tab Header */}
+      <h1 className="flex items-center justify-center gap-2 font-bold text-lg sm:text-xl tracking-tight text-slate-900">
+        <Trophy className="w-5 h-5 text-amber-500" aria-hidden="true" />
+        <span>Leaderboard</span>
+      </h1>
 
       {/* Department Filter Chips */}
       {departments.length > 1 && (
@@ -128,8 +184,8 @@ export function LeaderboardView({ onEnterArena }: LeaderboardViewProps) {
               onClick={() => setSelectedDept(dept)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                 selectedDept === dept
-                  ? 'bg-gradient-to-r from-[#fd297b] to-[#ff5864] text-white font-extrabold shadow-md shadow-rose-500/20'
-                  : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200 shadow-sm'
+                  ? "bg-linear-to-r from-[#fd297b] to-[#ff5864] text-white font-extrabold shadow-md shadow-rose-500/20"
+                  : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200 shadow-sm"
               }`}
             >
               {dept}
@@ -138,186 +194,128 @@ export function LeaderboardView({ onEnterArena }: LeaderboardViewProps) {
         </div>
       )}
 
-      {/* Loading */}
+      {/* Loading / Empty / List */}
       {isLoading ? (
-        <div className="py-20 text-center text-xs text-slate-400 font-medium">Loading standings...</div>
+        <div className="py-20 text-center text-xs text-slate-400 font-medium">
+          Loading leaderboard...
+        </div>
       ) : filteredProfiles.length === 0 ? (
-        <div className="text-center py-16 p-8 rounded-3xl bg-white border border-slate-200 shadow-lg space-y-2">
-          <Users className="w-8 h-8 mx-auto text-slate-400" />
-          <p className="text-xs text-slate-500">No participants found in this category.</p>
+        <div className="text-center py-14 px-6 rounded-[28px] bg-white border border-slate-200/90 shadow-lg shadow-slate-200/50 space-y-2.5">
+          <div className="w-11 h-11 mx-auto rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500">
+            <Trophy className="w-5 h-5" />
+          </div>
+          <p className="text-sm font-bold text-slate-900">
+            {selectedDept === "All"
+              ? "No Rankings Yet"
+              : `No Rankings in ${selectedDept}`}
+          </p>
+          <p className="text-xs text-slate-500 max-w-[28ch] mx-auto text-balance leading-relaxed">
+            {selectedDept === "All"
+              ? "Head to the Voting Booth to cast votes and kick off the leaderboard."
+              : "No students from this department have been voted on yet."}
+          </p>
         </div>
       ) : (
-        <div className="space-y-6">
-          {/* Top 3 Podium Cards */}
-          {podiumProfiles.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 items-end pt-2">
-              {/* 2nd Place */}
-              {podiumProfiles[1] && (
-                <motion.div
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="order-2 md:order-1 relative aspect-square rounded-3xl overflow-hidden border-2 border-slate-300 shadow-xl shadow-slate-200/80 group bg-white"
-                >
-                  <img
-                    src={podiumProfiles[1].photo_url}
-                    alt={podiumProfiles[1].name}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none" />
-                  <div className="absolute top-3 left-3 w-8 h-8 rounded-full bg-slate-200 text-slate-900 font-black text-xs flex items-center justify-center shadow">
-                    2
-                  </div>
-                  <div className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-black/60 border border-white/20 text-white font-mono font-bold text-xs backdrop-blur-md">
-                    {podiumProfiles[1].elo_rating} pts
-                  </div>
-                  <div className="absolute bottom-0 inset-x-0 p-4 space-y-0.5 pointer-events-none">
-                    <h4 className="font-extrabold text-white text-base truncate drop-shadow">{podiumProfiles[1].name}</h4>
-                    <p className="text-xs font-mono text-slate-200 drop-shadow">{podiumProfiles[1].college_id}</p>
-                  </div>
-                </motion.div>
-              )}
+        <div className="space-y-2.5">
+          {topProfiles.map((p, idx) => renderRow(p, idx + 1))}
 
-              {/* 1st Place (Gold Crown) */}
-              {podiumProfiles[0] && (
-                <motion.div
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="order-1 md:order-2 relative aspect-square rounded-3xl overflow-hidden border-2 border-amber-400 shadow-2xl shadow-amber-500/25 md:-translate-y-2 group bg-white"
-                >
-                  <img
-                    src={podiumProfiles[0].photo_url}
-                    alt={podiumProfiles[0].name}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none" />
-                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-xs shadow flex items-center space-x-1">
-                    <span>👑 1</span>
-                  </div>
-                  <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-mono font-black text-xs shadow">
-                    {podiumProfiles[0].elo_rating} pts
-                  </div>
-                  <div className="absolute bottom-0 inset-x-0 p-4 space-y-0.5 pointer-events-none">
-                    <h4 className="font-black text-white text-lg truncate drop-shadow">{podiumProfiles[0].name}</h4>
-                    <p className="text-xs font-mono text-amber-200 drop-shadow">{podiumProfiles[0].college_id}</p>
-                  </div>
-                </motion.div>
-              )}
-
-              {/* 3rd Place */}
-              {podiumProfiles[2] && (
-                <motion.div
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="order-3 relative aspect-square rounded-3xl overflow-hidden border-2 border-amber-700/60 shadow-xl shadow-slate-200/80 group bg-white"
-                >
-                  <img
-                    src={podiumProfiles[2].photo_url}
-                    alt={podiumProfiles[2].name}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none" />
-                  <div className="absolute top-3 left-3 w-8 h-8 rounded-full bg-amber-700 text-white font-black text-xs flex items-center justify-center shadow">
-                    3
-                  </div>
-                  <div className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-black/60 border border-white/20 text-white font-mono font-bold text-xs backdrop-blur-md">
-                    {podiumProfiles[2].elo_rating} pts
-                  </div>
-                  <div className="absolute bottom-0 inset-x-0 p-4 space-y-0.5 pointer-events-none">
-                    <h4 className="font-extrabold text-white text-base truncate drop-shadow">{podiumProfiles[2].name}</h4>
-                    <p className="text-xs font-mono text-slate-200 drop-shadow">{podiumProfiles[2].college_id}</p>
-                  </div>
-                </motion.div>
-              )}
-            </div>
-          )}
-
-          {/* Ranks 4+ Grid Cards */}
-          {gridProfiles.length > 0 && (
-            <div className="space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block px-1">
-                Top {Math.min(topCountLimit, filteredProfiles.length)} Contenders
-              </span>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                {gridProfiles.map((p, idx) => {
-                  const rank = idx + podiumCount + 1;
-                  const isCurrentUser = currentProfile?.id === p.id;
-
-                  return (
-                    <motion.div
-                      key={p.id}
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className={`relative aspect-square rounded-2xl overflow-hidden border shadow-md hover:shadow-xl transition-all group bg-white ${
-                        isCurrentUser
-                          ? 'border-[#ff5864] ring-2 ring-[#ff5864]/40'
-                          : 'border-slate-200'
-                      }`}
-                    >
-                      <img
-                        src={p.photo_url}
-                        alt={p.name}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent pointer-events-none" />
-
-                      {/* Rank Tag */}
-                      <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/60 border border-white/20 text-white font-mono text-[11px] font-bold backdrop-blur-md">
-                        #{rank}
-                      </div>
-
-                      {/* Rating */}
-                      <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/60 text-amber-300 font-mono text-[11px] font-bold border border-white/20 backdrop-blur-md">
-                        {p.elo_rating} pts
-                      </div>
-
-                      {/* Name & Dept */}
-                      <div className="absolute bottom-0 inset-x-0 p-3 pointer-events-none">
-                        <h5 className="font-bold text-white text-xs truncate drop-shadow">{p.name}</h5>
-                        <p className="text-[10px] font-mono text-slate-200 truncate drop-shadow">{p.college_id}</p>
-                      </div>
-                    </motion.div>
-                  );
-                })}
+          {trailingUserRow && (
+            <>
+              <div className="flex items-center justify-center py-1">
+                <span className="text-xs font-mono text-slate-400 tracking-widest">
+                  &bull;&bull;&bull;
+                </span>
               </div>
-            </div>
+              {renderRow(trailingUserRow.profile, trailingUserRow.rank)}
+            </>
           )}
         </div>
       )}
 
-      {/* Floating Bottom Personal Standing Card */}
-      {personalStanding && (
-        <div className="fixed bottom-20 inset-x-0 z-30 p-4 pointer-events-none">
-          <div className="max-w-md mx-auto pointer-events-auto">
-            <div className="p-3.5 rounded-2xl bg-white/95 border border-slate-200/90 shadow-2xl shadow-slate-300/70 backdrop-blur-xl flex items-center justify-between">
-              <div className="flex items-center space-x-3">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#fd297b] via-[#ff5864] to-[#ff655b] flex items-center justify-center text-white font-mono font-black text-xs shrink-0 shadow-md shadow-rose-500/20">
-                  #{personalStanding.rank}
+      {/* Fullscreen Photo Popup */}
+      <AnimatePresence>
+        {selectedPhoto && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedPhoto(null)}
+            className="fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex flex-col"
+          >
+            {/* Top Bar: Student Details + Close */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="shrink-0 w-full px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3 min-w-0 text-left text-white">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center font-mono font-black text-xs shrink-0 ${
+                    selectedPhoto.rank === 1
+                      ? "bg-linear-to-br from-amber-400 to-amber-500 text-slate-950 shadow-sm shadow-amber-500/30"
+                      : selectedPhoto.rank === 2
+                        ? "bg-linear-to-br from-slate-300 to-slate-400 text-slate-900 shadow-sm"
+                        : selectedPhoto.rank === 3
+                          ? "bg-linear-to-br from-amber-600 to-amber-700 text-white shadow-sm"
+                          : "bg-white/15 text-white"
+                  }`}
+                >
+                  {selectedPhoto.rank}
                 </div>
-                <div>
-                  <div className="flex items-center space-x-1.5">
-                    <span className="text-xs font-bold text-slate-900">Your Rank</span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-                      Top {100 - personalStanding.percentile + 1}%
-                    </span>
+
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-base font-black truncate">
+                      {selectedPhoto.profile.name}
+                    </p>
+                    {(selectedPhoto.rank === 1 ||
+                      selectedPhoto.rank === 2 ||
+                      selectedPhoto.rank === 3) && (
+                      <span
+                        className="text-base leading-none shrink-0"
+                        aria-hidden="true"
+                      >
+                        {selectedPhoto.rank === 1
+                          ? "👑"
+                          : selectedPhoto.rank === 2
+                            ? "🥈"
+                            : "🥉"}
+                      </span>
+                    )}
                   </div>
-                  <span className="text-[11px] font-mono text-slate-500">
-                    {currentProfile?.elo_rating} pts &bull; #{personalStanding.rank} of {personalStanding.total}
-                  </span>
+                  <p className="text-xs text-slate-300 truncate">
+                    {selectedPhoto.profile.department || "General Department"}
+                  </p>
                 </div>
               </div>
 
               <button
-                onClick={onEnterArena}
-                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white font-extrabold text-xs transition cursor-pointer flex items-center space-x-1 shadow-md shadow-rose-500/20 active:scale-95"
+                type="button"
+                onClick={() => setSelectedPhoto(null)}
+                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer shrink-0"
+                aria-label="Close photo"
               >
-                <Play className="w-3 h-3 fill-white" />
-                <span>Vote Now</span>
+                <X className="w-5 h-5" />
               </button>
             </div>
-          </div>
-        </div>
-      )}
+
+            {/* Centered Fullscreen Image */}
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="flex-1 min-h-0 w-full max-w-lg mx-auto p-4 pb-6 flex items-center justify-center"
+            >
+              <img
+                src={selectedPhoto.profile.photo_url}
+                alt={selectedPhoto.profile.name}
+                onClick={(e) => e.stopPropagation()}
+                className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

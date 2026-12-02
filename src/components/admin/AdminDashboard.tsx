@@ -1,19 +1,29 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { ShieldAlert, Users, Trophy, Activity, RefreshCw, Lock, CheckCircle2, Sliders } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { useAuth } from '../../context/AuthContext';
-import type { Profile } from '../../types';
-import { UserModerationTable } from './UserModerationTable';
-import { AdminSettingsView } from './AdminSettingsView';
-import { AuditTrailView } from './AuditTrailView';
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { motion } from "framer-motion";
+import {
+  Shield,
+  Users,
+  Trophy,
+  Activity,
+  RefreshCw,
+  Lock,
+  CheckCircle2,
+  Sliders,
+} from "lucide-react";
+import { supabase } from "../../lib/supabase";
+import { useAuth } from "../../context/AuthContext";
+import type { Profile } from "../../types";
+import { UserModerationTable } from "./UserModerationTable";
+import { AdminSettingsView } from "./AdminSettingsView";
+import { AuditTrailView } from "./AuditTrailView";
 
-type AdminTab = 'users' | 'settings' | 'audit';
+type AdminTab = "users" | "settings" | "audit";
 
 export function AdminDashboard() {
   const { profile } = useAuth();
-  const [activeTab, setActiveTab] = useState<AdminTab>('users');
+  const [activeTab, setActiveTab] = useState<AdminTab>("users");
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [voteCounts, setVoteCounts] = useState<Record<string, number>>({});
   const [totalVotes, setTotalVotes] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
@@ -23,26 +33,36 @@ export function AdminDashboard() {
     try {
       // 1. Fetch all profiles (including opted-out)
       const { data: profilesData, error: profilesError } = await supabase
-        .from('profiles')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .from("profiles")
+        .select("*")
+        .order("created_at", { ascending: false });
 
       if (profilesError) {
-        console.error('Error fetching admin profiles:', profilesError.message);
+        console.error("Error fetching admin profiles:", profilesError.message);
       } else if (profilesData) {
         setProfiles(profilesData as Profile[]);
       }
 
-      // 2. Fetch total votes count
-      const { count: votesCount, error: votesError } = await supabase
-        .from('votes')
-        .select('*', { count: 'exact', head: true });
+      // 2. Fetch total votes count and per-user vote counts
+      const [{ count: votesCount, error: votesError }, { data: perUserVotes, error: perUserError }] =
+        await Promise.all([
+          supabase.from("votes").select("*", { count: "exact", head: true }),
+          supabase.rpc("get_admin_vote_counts"),
+        ]);
 
-      if (!votesError && typeof votesCount === 'number') {
+      if (!votesError && typeof votesCount === "number") {
         setTotalVotes(votesCount);
       }
+
+      if (!perUserError && Array.isArray(perUserVotes)) {
+        const countsMap: Record<string, number> = {};
+        for (const row of perUserVotes as { voter_id: string; vote_count: number }[]) {
+          countsMap[row.voter_id] = Number(row.vote_count) || 0;
+        }
+        setVoteCounts(countsMap);
+      }
     } catch (err) {
-      console.error('Exception fetching admin data:', err);
+      console.error("Exception fetching admin data:", err);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -66,7 +86,9 @@ export function AdminDashboard() {
     const activeUsers = profiles.filter((p) => p.is_opted_in).length;
     const avgElo =
       totalUsers > 0
-        ? Math.round(profiles.reduce((acc, p) => acc + p.elo_rating, 0) / totalUsers)
+        ? Math.round(
+            profiles.reduce((acc, p) => acc + p.elo_rating, 0) / totalUsers,
+          )
         : 1200;
 
     return { totalUsers, activeUsers, avgElo };
@@ -86,9 +108,12 @@ export function AdminDashboard() {
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-xl font-black text-slate-900">Administrator Access Required</h2>
+            <h2 className="text-xl font-black text-slate-900">
+              Administrator Access Required
+            </h2>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Your account ({profile?.college_id || 'unregistered'}) does not have administrator privileges.
+              Your account ({profile?.college_id || "unregistered"}) does not
+              have administrator privileges.
             </p>
           </div>
 
@@ -96,9 +121,11 @@ export function AdminDashboard() {
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
               How to elevate your account:
             </span>
-            <p className="text-slate-600 text-[11px]">Run this query in your Supabase SQL Editor:</p>
+            <p className="text-slate-600 text-[11px]">
+              Run this query in your Supabase SQL Editor:
+            </p>
             <pre className="p-2.5 rounded-lg bg-slate-900 text-amber-300 font-mono text-[10px] overflow-x-auto">
-              {`update public.profiles\nset is_admin = true\nwhere college_id = '${profile?.college_id || 'YOUR_ID'}';`}
+              {`update public.profiles\nset is_admin = true\nwhere college_id = '${profile?.college_id || "YOUR_ID"}';`}
             </pre>
           </div>
         </motion.div>
@@ -109,28 +136,22 @@ export function AdminDashboard() {
   return (
     <div className="min-h-svh bg-slate-50 text-slate-900 flex flex-col selection:bg-[#ff5864] selection:text-white">
       <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-8 pb-28">
-        {/* Top Admin Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-[#ff5864] text-xs font-bold">
-              <ShieldAlert className="w-3.5 h-3.5 mr-1.5" />
-              Administrative Command Center
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Campus Moderation & Audit
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 font-medium">
-              Community management, rating calibration, and live match inspection
-            </p>
-          </div>
+        {/* Centered Tab Header */}
+        <div className="relative flex items-center justify-center">
+          <h1 className="flex items-center justify-center gap-2 font-bold text-lg sm:text-xl tracking-tight text-slate-900">
+            <Shield className="w-5 h-5 text-rose-600" aria-hidden="true" />
+            <span>Admin</span>
+          </h1>
 
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-sm transition cursor-pointer"
+            className="absolute right-0 p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-sm transition cursor-pointer"
             title="Refresh Metrics"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#ff5864]' : ''}`} />
+            <RefreshCw
+              className={`w-4 h-4 ${isRefreshing ? "animate-spin text-[#ff5864]" : ""}`}
+            />
           </button>
         </div>
 
@@ -141,8 +162,12 @@ export function AdminDashboard() {
               <Users className="w-3.5 h-3.5" />
               <span>Enrolled Students</span>
             </div>
-            <span className="text-2xl font-black text-slate-900 block font-mono">{stats.totalUsers}</span>
-            <span className="text-[10px] text-slate-500 font-medium">{stats.activeUsers} actively voting</span>
+            <span className="text-2xl font-black text-slate-900 block font-mono">
+              {stats.totalUsers}
+            </span>
+            <span className="text-[10px] text-slate-500 font-medium">
+              {stats.activeUsers} actively voting
+            </span>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
@@ -150,8 +175,12 @@ export function AdminDashboard() {
               <Activity className="w-3.5 h-3.5" />
               <span>Total Votes</span>
             </div>
-            <span className="text-2xl font-black text-slate-900 block font-mono">{totalVotes}</span>
-            <span className="text-[10px] text-slate-500 font-medium">Head-to-head decisions</span>
+            <span className="text-2xl font-black text-slate-900 block font-mono">
+              {totalVotes}
+            </span>
+            <span className="text-[10px] text-slate-500 font-medium">
+              Head-to-head decisions
+            </span>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
@@ -159,8 +188,12 @@ export function AdminDashboard() {
               <Trophy className="w-3.5 h-3.5" />
               <span>Average Score</span>
             </div>
-            <span className="text-2xl font-black text-slate-900 block font-mono">{stats.avgElo}</span>
-            <span className="text-[10px] text-slate-500 font-medium">Baseline is 1200</span>
+            <span className="text-2xl font-black text-slate-900 block font-mono">
+              {stats.avgElo}
+            </span>
+            <span className="text-[10px] text-slate-500 font-medium">
+              Baseline is 1200
+            </span>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
@@ -171,61 +204,69 @@ export function AdminDashboard() {
             <span className="text-2xl font-black text-emerald-600 block text-sm sm:text-base pt-1 font-mono">
               ONLINE
             </span>
-            <span className="text-[10px] text-slate-500 font-medium">RLS Enforced</span>
+            <span className="text-[10px] text-slate-500 font-medium">
+              RLS Enforced
+            </span>
           </div>
         </div>
 
         {/* Tab Navigation */}
         <div className="flex items-center space-x-2 border-b border-slate-200 pb-3">
           <button
-            onClick={() => setActiveTab('users')}
-            className={`px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center space-x-1.5 ${
-              activeTab === 'users'
-                ? 'bg-gradient-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            onClick={() => setActiveTab("users")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center space-x-1.5 ${
+              activeTab === "users"
+                ? "bg-gradient-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
             <Users className="w-3.5 h-3.5" />
-            <span>User Moderation ({profiles.length})</span>
+            <span>Users</span>
           </button>
 
           <button
-            onClick={() => setActiveTab('settings')}
-            className={`px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center space-x-1.5 ${
-              activeTab === 'settings'
-                ? 'bg-gradient-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            onClick={() => setActiveTab("settings")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center space-x-1.5 ${
+              activeTab === "settings"
+                ? "bg-gradient-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
-            <span>Platform Settings</span>
+            <span>Settings</span>
           </button>
 
           <button
-            onClick={() => setActiveTab('audit')}
-            className={`px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center space-x-1.5 ${
-              activeTab === 'audit'
-                ? 'bg-gradient-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            onClick={() => setActiveTab("audit")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center space-x-1.5 ${
+              activeTab === "audit"
+                ? "bg-gradient-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
-            <ShieldAlert className="w-3.5 h-3.5" />
-            <span>Audit Trail</span>
+            <Shield className="w-3.5 h-3.5" />
+            <span>Audit</span>
           </button>
         </div>
 
         {/* Tab Content */}
         {isLoading ? (
-          <div className="py-20 text-center text-xs text-slate-400 font-medium">Loading admin suite...</div>
+          <div className="py-20 text-center text-xs text-slate-400 font-medium">
+            Loading admin suite...
+          </div>
         ) : (
           <>
-            {activeTab === 'users' && (
-              <UserModerationTable profiles={profiles} onRefresh={fetchAdminData} />
+            {activeTab === "users" && (
+              <UserModerationTable
+                profiles={profiles}
+                voteCounts={voteCounts}
+                onRefresh={fetchAdminData}
+              />
             )}
 
-            {activeTab === 'settings' && <AdminSettingsView />}
+            {activeTab === "settings" && <AdminSettingsView />}
 
-            {activeTab === 'audit' && <AuditTrailView />}
+            {activeTab === "audit" && <AuditTrailView />}
           </>
         )}
       </main>

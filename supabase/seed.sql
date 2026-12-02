@@ -1,5 +1,5 @@
 -- ==============================================================================
--- KANNADI (കണ്ണാടി) — 10 DEMO PROFILES SEED SCRIPT
+-- KANNADI (കണ്ണാടി) — 20 DEMO PROFILES SEED SCRIPT
 -- ==============================================================================
 -- Instructions:
 -- 1. Open your Supabase Dashboard: https://supabase.com/dashboard/project/abnztzqwjzexqsfvszhb
@@ -19,104 +19,171 @@ begin
     photo_url text,
     gender text,
     department text,
-    elo_rating int,
-    matches_played int,
-    wins int,
     email text
   ) on commit drop;
 
-  -- 10 High-Quality Student Profiles
-  insert into tmp_demo_profiles (name, college_id, photo_url, gender, department, elo_rating, matches_played, wins, email)
+  -- 20 High-Quality Student Profiles
+  insert into tmp_demo_profiles (name, college_id, photo_url, gender, department, email)
   values
   (
     'Aarav Sharma',
-    'MEC22CS012',
+    '1001',
     'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=800&q=80',
     'male',
-    'Computer Science',
-    1240, 14, 9,
+    'Commerce Department',
     'aarav.demo@kannadi.app'
   ),
   (
     'Diya Menon',
-    'MEC22CS045',
+    '1002',
     'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80',
     'female',
-    'Computer Science',
-    1285, 18, 13,
+    'Statistics Department',
     'diya.demo@kannadi.app'
   ),
   (
     'Rohan Varma',
-    'MEC22EC018',
+    '1003',
     'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80',
     'male',
-    'Electronics & Comm.',
-    1210, 11, 6,
+    'TTM Department',
     'rohan.demo@kannadi.app'
   ),
   (
     'Ananya Patel',
-    'MEC22EC033',
+    '1004',
     'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80',
     'female',
-    'Electronics & Comm.',
-    1260, 15, 10,
+    'Kannada Department',
     'ananya.demo@kannadi.app'
   ),
   (
     'Siddharth Pillai',
-    'MEC22ME009',
+    '1005',
     'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80',
     'male',
-    'Mechanical Engg.',
-    1190, 9, 4,
+    'Commerce Department',
     'siddharth.demo@kannadi.app'
   ),
   (
     'Meera Nambiar',
-    'MEC22ME041',
+    '1006',
     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
     'female',
-    'Mechanical Engg.',
-    1230, 12, 7,
+    'Statistics Department',
     'meera.demo@kannadi.app'
   ),
   (
     'Kevin Mathew',
-    'MEC22EE021',
+    '1007',
     'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=800&q=80',
     'male',
-    'Electrical Engg.',
-    1225, 10, 6,
+    'TTM Department',
     'kevin.demo@kannadi.app'
   ),
   (
     'Riya Sen',
-    'MEC22EE055',
+    '1008',
     'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80',
     'female',
-    'Electrical Engg.',
-    1270, 16, 11,
+    'Kannada Department',
     'riya.demo@kannadi.app'
   ),
   (
     'Farhan Ali',
-    'MEC22CE015',
+    '1009',
     'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=800&q=80',
     'male',
-    'Civil Engg.',
-    1180, 8, 3,
+    'Commerce Department',
     'farhan.demo@kannadi.app'
   ),
   (
     'Sneha Kulkarni',
-    'MEC22CE038',
+    '1010',
     'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80',
     'female',
-    'Civil Engg.',
-    1250, 13, 8,
+    'Statistics Department',
     'sneha.demo@kannadi.app'
+  ),
+  (
+    'Arjun Nair',
+    '1011',
+    'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80',
+    'male',
+    'TTM Department',
+    'arjun.demo@kannadi.app'
+  ),
+  (
+    'Nandini Krishnan',
+    '1012',
+    'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=800&q=80',
+    'female',
+    'Kannada Department',
+    'nandini.demo@kannadi.app'
+  ),
+  (
+    'Vivek Menon',
+    '1013',
+    'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80',
+    'male',
+    'Commerce Department',
+    'vivek.demo@kannadi.app'
+  ),
+  (
+    'Kavya Iyer',
+    '1014',
+    'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=800&q=80',
+    'female',
+    'Statistics Department',
+    'kavya.demo@kannadi.app'
+  ),
+  (
+    'Aditya Verma',
+    '1015',
+    'https://images.unsplash.com/photo-1480455624313-e29b44bbfde1?auto=format&fit=crop&w=800&q=80',
+    'male',
+    'TTM Department',
+    'aditya.demo@kannadi.app'
+  ),
+  (
+    'Pooja Warrier',
+    '1016',
+    'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=800&q=80',
+    'female',
+    'Kannada Department',
+    'pooja.demo@kannadi.app'
+  ),
+  (
+    'Nikhil Jose',
+    '1017',
+    'https://images.unsplash.com/photo-1504257432389-52343af06ae3?auto=format&fit=crop&w=800&q=80',
+    'male',
+    'Commerce Department',
+    'nikhil.demo@kannadi.app'
+  ),
+  (
+    'Shruti Hegde',
+    '1018',
+    'https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=800&q=80',
+    'female',
+    'Statistics Department',
+    'shruti.demo@kannadi.app'
+  ),
+  (
+    'Karthik Raj',
+    '1019',
+    'https://images.unsplash.com/photo-1463453091185-61582044d556?auto=format&fit=crop&w=800&q=80',
+    'male',
+    'TTM Department',
+    'karthik.demo@kannadi.app'
+  ),
+  (
+    'Lakshmi Thomas',
+    '1020',
+    'https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?auto=format&fit=crop&w=800&q=80',
+    'female',
+    'Kannada Department',
+    'lakshmi.demo@kannadi.app'
   );
 
   -- Loop and safely insert into auth.users + public.profiles
@@ -151,7 +218,7 @@ begin
         now()
       );
 
-      -- 2. Create public profile entry
+      -- 2. Create public profile entry (uses default 1200 Elo, 0 matches, 0 wins)
       insert into public.profiles (
         id,
         name,
@@ -159,9 +226,6 @@ begin
         photo_url,
         gender,
         department,
-        elo_rating,
-        matches_played,
-        wins,
         is_opted_in,
         is_admin,
         created_at,
@@ -173,9 +237,6 @@ begin
         demo_users.photo_url,
         demo_users.gender,
         demo_users.department,
-        demo_users.elo_rating,
-        demo_users.matches_played,
-        demo_users.wins,
         true,
         false,
         now(),

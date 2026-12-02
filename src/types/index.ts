@@ -9,6 +9,10 @@ export interface Profile {
   wins: number;
   is_opted_in: boolean;
   is_admin: boolean;
+  last_session_date?: string | null;
+  daily_rounds_played?: number;
+  last_completed_date?: string | null;
+  favorite_profile_id?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -24,7 +28,7 @@ export interface Vote {
 export interface AdminLog {
   id: number;
   admin_id: string | null;
-  action: 'DELETE_PROFILE' | 'TOGGLE_VISIBILITY' | string;
+  action: 'DELETE_PROFILE' | 'TOGGLE_VISIBILITY' | 'RESET_DAILY_SESSION' | 'RESET_USER_VOTES' | string;
   target_user_id: string | null;
   details: Record<string, unknown>;
   created_at: string;

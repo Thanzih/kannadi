@@ -1,94 +1,133 @@
-import { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
-import confetti from 'canvas-confetti';
-import { Trophy, RotateCcw, ShieldCheck } from 'lucide-react';
-import { MirrorIcon } from '../common/MirrorIcon';
-import { useAuth } from '../../context/AuthContext';
+import { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import confetti from "canvas-confetti";
+import { Crown, Trophy, CalendarCheck2 } from "lucide-react";
+import type { MatchupCandidate } from "../../types";
 
 interface SessionSummaryProps {
-  onRestart: () => void;
-  onExit: () => void;
+  winner: MatchupCandidate | null;
+  celebrate?: boolean;
+  statusTitle?: string;
+  statusSubtitle?: string;
   onViewLeaderboard?: () => void;
-  roundsPlayed: number;
 }
 
-export function SessionSummary({ onRestart, onViewLeaderboard, roundsPlayed }: SessionSummaryProps) {
-  const { profile, refreshProfile } = useAuth();
+export function SessionSummary({
+  winner,
+  celebrate = false,
+  statusTitle = "Today's session complete",
+  statusSubtitle = 'Come back tomorrow',
+  onViewLeaderboard,
+}: SessionSummaryProps) {
   const hasFiredRef = useRef<boolean>(false);
 
   useEffect(() => {
-    if (!hasFiredRef.current) {
+    if (celebrate && !hasFiredRef.current) {
       hasFiredRef.current = true;
       confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#fd297b', '#ff5864', '#ff655b', '#eab308', '#6366f1'],
+        particleCount: 90,
+        spread: 75,
+        origin: { y: 0.55 },
+        colors: ["#fd297b", "#ff5864", "#ff655b", "#f59e0b", "#fbbf24"],
         disableForReducedMotion: true,
       });
-
-      refreshProfile();
     }
-  }, [refreshProfile]);
+  }, [celebrate]);
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.94 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.35 }}
-      className="w-full max-w-md mx-auto bg-white border border-slate-200/80 rounded-[28px] p-6 sm:p-8 shadow-2xl shadow-slate-200/80 text-center space-y-6"
+      initial={{ opacity: 0, scale: 0.94, y: 10 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className="w-full max-w-xs sm:max-w-sm mx-auto flex flex-col items-center gap-4 py-2"
     >
-      {/* Logo */}
-      <div className="mx-auto flex items-center justify-center pt-2">
-        <MirrorIcon className="w-16 h-16" useGradient />
-      </div>
+      {/* Crown Flair Pill */}
+      <motion.div
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.12, duration: 0.3 }}
+        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-linear-to-r from-amber-400/15 via-[#ff5864]/15 to-[#fd297b]/15 border border-[#ff5864]/30 text-[#ff5864] text-xs font-extrabold tracking-wide uppercase shadow-sm whitespace-nowrap"
+      >
+        <Crown
+          className="w-3.5 h-3.5 text-amber-500 shrink-0"
+          strokeWidth={2.5}
+        />
+        <span>Your Personal Favourite</span>
+      </motion.div>
 
-      <div className="space-y-1">
-        <div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
-          <ShieldCheck className="w-3.5 h-3.5 mr-1 text-emerald-600" />
-          Votes Recorded
-        </div>
-        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          Session Complete!
-        </h2>
-        <p className="text-slate-500 text-xs">
-          {roundsPlayed} matchups decided &bull; Campus rankings updated
-        </p>
-      </div>
+      {/* Spotlight Winner Card */}
+      {winner ? (
+        <div className="relative w-full">
+          {/* Soft ambient glow behind card */}
+          <div
+            aria-hidden="true"
+            className="absolute -inset-3 rounded-[36px] bg-linear-to-tr from-[#fd297b]/25 via-[#ff5864]/20 to-amber-400/25 blur-2xl pointer-events-none"
+          />
 
-      {/* Stats Preview */}
-      <div className="grid grid-cols-2 gap-3 pt-1">
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-          <span className="block text-2xl font-black text-slate-900 font-mono">{roundsPlayed}</span>
-          <span className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Votes Cast</span>
-        </div>
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-          <span className="block text-2xl font-black text-[#ff5864] font-mono">
-            {profile?.elo_rating || 1200}
-          </span>
-          <span className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Your Score</span>
-        </div>
-      </div>
-
-      {/* Action Buttons */}
-      <div className="flex flex-col gap-3 pt-2">
-        {onViewLeaderboard && (
-          <button
-            onClick={onViewLeaderboard}
-            className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white font-black text-xs transition-all shadow-xl shadow-rose-500/25 flex items-center justify-center space-x-2 cursor-pointer active:scale-98"
+          {/* Floating Crown Emoji */}
+          <motion.div
+            initial={{ scale: 0, rotate: -18 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{
+              type: "spring",
+              stiffness: 360,
+              damping: 18,
+              delay: 0.15,
+            }}
+            aria-hidden="true"
+            className="absolute -top-5 left-1/2 -translate-x-1/2 z-20 text-4xl sm:text-5xl drop-shadow-[0_6px_14px_rgba(0,0,0,0.25)] select-none pointer-events-none"
           >
-            <Trophy className="w-4 h-4" />
-            <span>View Campus Standings</span>
-          </button>
-        )}
+            👑
+          </motion.div>
 
+          <div className="relative w-full aspect-square rounded-[28px] overflow-hidden border-2 border-[#ff5864]/70 ring-4 ring-rose-500/15 shadow-2xl shadow-rose-500/20 bg-slate-900">
+            <img
+              src={winner.photo_url}
+              alt={winner.name}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-x-0 bottom-0 h-36 bg-linear-to-t from-black/90 via-black/45 to-transparent pointer-events-none" />
+            <div className="absolute bottom-0 inset-x-0 p-5 text-left space-y-0.5 pointer-events-none">
+              <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight drop-shadow truncate">
+                {winner.name}
+              </h2>
+              {winner.department && (
+                <p className="text-xs text-slate-200 drop-shadow truncate">
+                  {winner.department}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="w-full p-6 rounded-[28px] bg-white border border-slate-200 shadow-lg text-center space-y-2">
+          <CalendarCheck2 className="w-8 h-8 text-[#ff5864] mx-auto" />
+          <p className="text-sm font-bold text-slate-900">Session Complete</p>
+          <p className="text-xs text-slate-500">
+            Your daily votes have been recorded.
+          </p>
+        </div>
+      )}
+
+      {/* Bottom Leaderboard Button */}
+      {onViewLeaderboard && (
         <button
-          onClick={onRestart}
-          className="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center justify-center space-x-2 cursor-pointer"
+          type="button"
+          onClick={onViewLeaderboard}
+          className="w-full min-h-12 py-3.5 px-5 rounded-2xl bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white font-extrabold text-sm transition shadow-xl shadow-rose-500/25 flex items-center justify-center gap-2 cursor-pointer active:scale-98 focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Start Another Session</span>
+          <Trophy className="w-4 h-4" />
+          <span>View Leaderboard</span>
         </button>
+      )}
+
+      {/* Daily Quota / Pool Status Notice */}
+      <div className="flex flex-col items-center gap-0.5 text-[11px] text-slate-500 text-center leading-snug px-2">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+          <CalendarCheck2 className="w-3.5 h-3.5 text-slate-800 shrink-0" aria-hidden="true" />
+          <span>{statusTitle}</span>
+        </span>
+        {statusSubtitle && <span className="font-medium text-slate-500">{statusSubtitle}</span>}
       </div>
     </motion.div>
   );

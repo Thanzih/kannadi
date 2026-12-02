@@ -1,21 +1,21 @@
-import { useState } from 'react';
-import { Trophy, User as UserIcon, ShieldAlert, Loader2 } from 'lucide-react';
-import { MirrorIcon } from './components/common/MirrorIcon';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { LoginView } from './components/auth/LoginView';
-import { TermsAgreement } from './components/onboarding/TermsAgreement';
-import { ProfileSetup } from './components/onboarding/ProfileSetup';
-import { ArenaView } from './components/arena/ArenaView';
-import { LeaderboardView } from './components/leaderboard/LeaderboardView';
-import { ProfileView } from './components/profile/ProfileView';
-import { AdminDashboard } from './components/admin/AdminDashboard';
+import { useState } from "react";
+import { Trophy, User as UserIcon, Shield, Loader2 } from "lucide-react";
+import { MirrorIcon } from "./components/common/MirrorIcon";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { LoginView } from "./components/auth/LoginView";
+import { TermsAgreement } from "./components/onboarding/TermsAgreement";
+import { ProfileSetup } from "./components/onboarding/ProfileSetup";
+import { ArenaView } from "./components/arena/ArenaView";
+import { LeaderboardView } from "./components/leaderboard/LeaderboardView";
+import { ProfileView } from "./components/profile/ProfileView";
+import { AdminDashboard } from "./components/admin/AdminDashboard";
 
-type Tab = 'arena' | 'standings' | 'profile' | 'admin';
+type Tab = "arena" | "leaderboard" | "profile" | "admin";
 
 function AppContent() {
   const { user, profile, loading, termsAcceptedSession } = useAuth();
   // Default primary screen is the Matchup Arena!
-  const [activeTab, setActiveTab] = useState<Tab>('arena');
+  const [activeTab, setActiveTab] = useState<Tab>("arena");
 
   // 1. Initial Authentication & Profile Loading
   if (loading) {
@@ -52,99 +52,93 @@ function AppContent() {
       <header className="sticky top-0 z-30 shrink-0 border-b border-slate-200/80 bg-white/90 backdrop-blur-md shadow-xs">
         <div className="max-w-md sm:max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
           <div
-            onClick={() => setActiveTab('arena')}
+            onClick={() => setActiveTab("arena")}
             className="flex items-center space-x-2.5 cursor-pointer select-none"
           >
             <MirrorIcon className="w-7 h-7" useGradient />
-            <span className="font-black text-lg tracking-tight bg-gradient-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] bg-clip-text text-transparent">
+            <span className="font-[family-name:var(--font-display)] font-bold text-lg tracking-tight bg-gradient-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] bg-clip-text text-transparent">
               Kannadi
             </span>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-mono font-bold text-slate-700">
-              {profile.elo_rating} pts
-            </span>
-
-            {profile.is_admin && (
+          {profile.is_admin && (
+            <div className="flex items-center space-x-2">
               <span className="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[#ff5864] text-[10px] font-bold uppercase tracking-wider">
                 Admin
               </span>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </header>
 
       {/* Main Viewport Content Area */}
-      <main className={`flex-1 min-h-0 flex flex-col w-full ${activeTab === 'arena' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
-        {activeTab === 'arena' && (
-          <ArenaView
-            onViewLeaderboard={() => setActiveTab('standings')}
-          />
+      <main
+        className={`flex-1 min-h-0 flex flex-col w-full ${activeTab === "arena" ? "overflow-hidden" : "overflow-y-auto"}`}
+      >
+        {activeTab === "arena" && (
+          <ArenaView onViewLeaderboard={() => setActiveTab("leaderboard")} />
         )}
 
-        {activeTab === 'standings' && (
-          <LeaderboardView
-            onEnterArena={() => setActiveTab('arena')}
-          />
-        )}
+        {activeTab === "leaderboard" && <LeaderboardView />}
 
-        {activeTab === 'profile' && (
-          <ProfileView
-            onOpenAdmin={profile.is_admin ? () => setActiveTab('admin') : undefined}
-          />
-        )}
+        {activeTab === "profile" && <ProfileView />}
 
-        {activeTab === 'admin' && profile.is_admin && (
-          <AdminDashboard />
-        )}
+        {activeTab === "admin" && profile.is_admin && <AdminDashboard />}
       </main>
 
       {/* Persistent Bottom Navigation Bar */}
-      <nav className="shrink-0 z-40 bg-white/95 border-t border-slate-200/80 backdrop-blur-xl safe-area-pb shadow-lg shadow-slate-300/40">
+      <nav className="shrink-0 z-40 bg-white/95 border-t border-slate-200/80 backdrop-blur-xl safe-area-pb shadow-lg shadow-slate-300/40 font-display">
         <div className="max-w-md mx-auto px-6 h-16 flex items-center justify-around">
-          {/* Tab 1: Matchups */}
+          {/* Tab 1: Booth */}
           <button
-            onClick={() => setActiveTab('arena')}
+            onClick={() => setActiveTab("arena")}
             className={`flex flex-col items-center justify-center space-y-1 transition cursor-pointer ${
-              activeTab === 'arena' ? 'text-[#ff5864] scale-105' : 'text-slate-400 hover:text-slate-600'
+              activeTab === "arena"
+                ? "text-[#ff5864] scale-105"
+                : "text-slate-400 hover:text-slate-600"
             }`}
           >
             <MirrorIcon className="w-6 h-6" />
-            <span className="text-[10px] font-extrabold">Matchups</span>
+            <span className="text-[10px] font-bold">Booth</span>
           </button>
 
-          {/* Tab 2: Standings */}
+          {/* Tab 2: Leaderboard */}
           <button
-            onClick={() => setActiveTab('standings')}
+            onClick={() => setActiveTab("leaderboard")}
             className={`flex flex-col items-center justify-center space-y-1 transition cursor-pointer ${
-              activeTab === 'standings' ? 'text-amber-500 scale-105' : 'text-slate-400 hover:text-slate-600'
+              activeTab === "leaderboard"
+                ? "text-amber-500 scale-105"
+                : "text-slate-400 hover:text-slate-600"
             }`}
           >
             <Trophy className="w-6 h-6" />
-            <span className="text-[10px] font-extrabold">Standings</span>
+            <span className="text-[10px] font-bold">Leaderboard</span>
           </button>
 
           {/* Tab 3: Profile */}
           <button
-            onClick={() => setActiveTab('profile')}
+            onClick={() => setActiveTab("profile")}
             className={`flex flex-col items-center justify-center space-y-1 transition cursor-pointer ${
-              activeTab === 'profile' ? 'text-slate-900 scale-105 font-bold' : 'text-slate-400 hover:text-slate-600'
+              activeTab === "profile"
+                ? "text-slate-900 scale-105 font-bold"
+                : "text-slate-400 hover:text-slate-600"
             }`}
           >
             <UserIcon className="w-6 h-6" />
-            <span className="text-[10px] font-extrabold">Profile</span>
+            <span className="text-[10px] font-bold">Profile</span>
           </button>
 
           {/* Tab 4: Admin (if admin) */}
           {profile.is_admin && (
             <button
-              onClick={() => setActiveTab('admin')}
+              onClick={() => setActiveTab("admin")}
               className={`flex flex-col items-center justify-center space-y-1 transition cursor-pointer ${
-                activeTab === 'admin' ? 'text-rose-600 scale-105' : 'text-slate-400 hover:text-slate-600'
+                activeTab === "admin"
+                  ? "text-rose-600 scale-105"
+                  : "text-slate-400 hover:text-slate-600"
               }`}
             >
-              <ShieldAlert className="w-6 h-6" />
+              <Shield className="w-6 h-6" />
               <span className="text-[10px] font-extrabold">Admin</span>
             </button>
           )}

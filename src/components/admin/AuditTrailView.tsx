@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ShieldAlert, RefreshCw, AlertCircle, FileText } from 'lucide-react';
+import { Shield, RefreshCw, AlertCircle, FileText } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { AdminLog } from '../../types';
 
@@ -43,7 +43,7 @@ export function AuditTrailView() {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-base font-black text-slate-900 flex items-center space-x-2">
-            <ShieldAlert className="w-4 h-4 text-[#ff5864]" />
+            <Shield className="w-4 h-4 text-[#ff5864]" />
             <span>Administrative Audit Trail</span>
           </h3>
           <p className="text-xs text-slate-500 font-medium">Immutable record of all purge, rating calibration, and policy events</p>
