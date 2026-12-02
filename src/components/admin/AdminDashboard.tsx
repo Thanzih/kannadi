@@ -44,11 +44,13 @@ export function AdminDashboard() {
       }
 
       // 2. Fetch total votes count and per-user vote counts
-      const [{ count: votesCount, error: votesError }, { data: perUserVotes, error: perUserError }] =
-        await Promise.all([
-          supabase.from("votes").select("*", { count: "exact", head: true }),
-          supabase.rpc("get_admin_vote_counts"),
-        ]);
+      const [
+        { count: votesCount, error: votesError },
+        { data: perUserVotes, error: perUserError },
+      ] = await Promise.all([
+        supabase.from("votes").select("*", { count: "exact", head: true }),
+        supabase.rpc("get_admin_vote_counts"),
+      ]);
 
       if (!votesError && typeof votesCount === "number") {
         setTotalVotes(votesCount);
@@ -56,7 +58,10 @@ export function AdminDashboard() {
 
       if (!perUserError && Array.isArray(perUserVotes)) {
         const countsMap: Record<string, number> = {};
-        for (const row of perUserVotes as { voter_id: string; vote_count: number }[]) {
+        for (const row of perUserVotes as {
+          voter_id: string;
+          vote_count: number;
+        }[]) {
           countsMap[row.voter_id] = Number(row.vote_count) || 0;
         }
         setVoteCounts(countsMap);
@@ -201,7 +206,7 @@ export function AdminDashboard() {
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Database Health</span>
             </div>
-            <span className="text-2xl font-black text-emerald-600 block text-sm sm:text-base pt-1 font-mono">
+            <span className="text-2xl font-black text-emerald-600 block sm:text-base pt-1 font-mono">
               ONLINE
             </span>
             <span className="text-[10px] text-slate-500 font-medium">
@@ -216,7 +221,7 @@ export function AdminDashboard() {
             onClick={() => setActiveTab("users")}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center space-x-1.5 ${
               activeTab === "users"
-                ? "bg-gradient-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20"
+                ? "bg-linear-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
@@ -228,7 +233,7 @@ export function AdminDashboard() {
             onClick={() => setActiveTab("settings")}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center space-x-1.5 ${
               activeTab === "settings"
-                ? "bg-gradient-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20"
+                ? "bg-linear-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
@@ -240,7 +245,7 @@ export function AdminDashboard() {
             onClick={() => setActiveTab("audit")}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center space-x-1.5 ${
               activeTab === "audit"
-                ? "bg-gradient-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20"
+                ? "bg-linear-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
