@@ -50,7 +50,7 @@ export function TermsAgreement() {
           <ul className="space-y-4 text-slate-600 border-y border-slate-100 py-5">
             <li className="flex items-start gap-3">
               <CheckCircle2
-                className="w-4 h-4 text-[#ff5864] shrink-0 mt-1"
+                className="w-4 h-4 text-brand shrink-0 mt-1"
                 aria-hidden="true"
               />
               <div className="space-y-0.5">
@@ -64,7 +64,7 @@ export function TermsAgreement() {
             </li>
             <li className="flex items-start gap-3">
               <Lock
-                className="w-4 h-4 text-[#ff5864] shrink-0 mt-1"
+                className="w-4 h-4 text-brand shrink-0 mt-1"
                 aria-hidden="true"
               />
               <div className="space-y-0.5">
@@ -79,7 +79,7 @@ export function TermsAgreement() {
             </li>
             <li className="flex items-start gap-3">
               <ShieldCheck
-                className="w-4 h-4 text-[#ff5864] shrink-0 mt-1"
+                className="w-4 h-4 text-brand shrink-0 mt-1"
                 aria-hidden="true"
               />
               <div className="space-y-0.5">
@@ -101,7 +101,7 @@ export function TermsAgreement() {
               type="checkbox"
               checked={hasAgreed}
               onChange={(e) => setHasAgreed(e.target.checked)}
-              className="mt-0.5 h-5 w-5 rounded border-slate-300 accent-[#ff5864] cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2"
+              className="mt-0.5 h-5 w-5 rounded border-slate-300 accent-brand cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
             />
             <label
               htmlFor={agreeId}
@@ -128,9 +128,9 @@ export function TermsAgreement() {
             <button
               type="submit"
               disabled={!hasAgreed}
-              className={`flex-1 min-h-12 px-5 rounded-2xl font-display text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2 ${
+              className={`flex-1 min-h-12 px-5 rounded-2xl font-display text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${
                 hasAgreed
-                  ? "bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white shadow-lg shadow-[#ff5864]/25 cursor-pointer"
+                  ? "bg-linear-to-r from-brand-start via-brand-mid to-brand-end hover:opacity-95 text-white shadow-lg shadow-brand/25 cursor-pointer"
                   : "bg-slate-100 text-slate-400 cursor-not-allowed"
               }`}
             >

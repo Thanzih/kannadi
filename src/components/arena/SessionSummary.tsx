@@ -24,11 +24,17 @@ export function SessionSummary({
   useEffect(() => {
     if (celebrate && !hasFiredRef.current) {
       hasFiredRef.current = true;
+      const styles = getComputedStyle(document.documentElement);
+      const brandColors = [
+        styles.getPropertyValue('--color-brand-start').trim(),
+        styles.getPropertyValue('--color-brand-mid').trim(),
+        styles.getPropertyValue('--color-brand-end').trim(),
+      ].filter(Boolean);
       confetti({
         particleCount: 90,
         spread: 75,
         origin: { y: 0.55 },
-        colors: ["#fd297b", "#ff5864", "#ff655b", "#f59e0b", "#fbbf24"],
+        colors: [...brandColors, '#f59e0b', '#fbbf24'],
         disableForReducedMotion: true,
       });
     }
@@ -46,7 +52,7 @@ export function SessionSummary({
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.12, duration: 0.3 }}
-        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-linear-to-r from-amber-400/15 via-[#ff5864]/15 to-[#fd297b]/15 border border-[#ff5864]/30 text-[#ff5864] text-xs font-extrabold tracking-wide uppercase shadow-sm whitespace-nowrap"
+        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-linear-to-r from-amber-400/15 via-brand/15 to-brand-start/15 border border-brand/30 text-brand text-xs font-extrabold tracking-wide uppercase shadow-sm whitespace-nowrap"
       >
         <Crown
           className="w-3.5 h-3.5 text-amber-500 shrink-0"
@@ -61,7 +67,7 @@ export function SessionSummary({
           {/* Soft ambient glow behind card */}
           <div
             aria-hidden="true"
-            className="absolute -inset-3 rounded-[36px] bg-linear-to-tr from-[#fd297b]/25 via-[#ff5864]/20 to-amber-400/25 blur-2xl pointer-events-none"
+            className="absolute -inset-3 rounded-[36px] bg-linear-to-tr from-brand-start/25 via-brand-mid/20 to-amber-400/25 blur-2xl pointer-events-none"
           />
 
           {/* Floating Crown Emoji */}
@@ -80,7 +86,7 @@ export function SessionSummary({
             👑
           </motion.div>
 
-          <div className="relative w-full aspect-square rounded-[28px] overflow-hidden border-2 border-[#ff5864]/70 ring-4 ring-rose-500/15 shadow-2xl shadow-rose-500/20 bg-slate-900">
+          <div className="relative w-full aspect-square rounded-[28px] overflow-hidden border-2 border-brand/70 ring-4 ring-brand-500/15 shadow-2xl shadow-brand-500/20 bg-slate-900">
             <img
               src={winner.photo_url}
               alt={winner.name}
@@ -101,7 +107,7 @@ export function SessionSummary({
         </div>
       ) : (
         <div className="w-full p-6 rounded-[28px] bg-white border border-slate-200 shadow-lg text-center space-y-2">
-          <CalendarCheck2 className="w-8 h-8 text-[#ff5864] mx-auto" />
+          <CalendarCheck2 className="w-8 h-8 text-brand mx-auto" />
           <p className="text-sm font-bold text-slate-900">Session Complete</p>
           <p className="text-xs text-slate-500">
             Your daily votes have been recorded.
@@ -114,7 +120,7 @@ export function SessionSummary({
         <button
           type="button"
           onClick={onViewLeaderboard}
-          className="w-full min-h-12 py-3.5 px-5 rounded-2xl bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white font-extrabold text-sm transition shadow-xl shadow-rose-500/25 flex items-center justify-center gap-2 cursor-pointer active:scale-98 focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2"
+          className="w-full min-h-12 py-3.5 px-5 rounded-2xl bg-linear-to-r from-brand-start via-brand-mid to-brand-end hover:opacity-95 text-white font-extrabold text-sm transition shadow-xl shadow-brand-500/25 flex items-center justify-center gap-2 cursor-pointer active:scale-98 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
         >
           <Trophy className="w-4 h-4" />
           <span>View Leaderboard</span>

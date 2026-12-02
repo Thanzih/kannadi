@@ -78,7 +78,7 @@ export function LoginView() {
   };
 
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-[#ff5864] selection:text-white">
+    <div className="min-h-dvh bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-brand selection:text-white">
       {/* Sticky Top Brand Header */}
       <header className="sticky top-0 z-30 shrink-0 border-b border-slate-200/80 bg-white/90 backdrop-blur-md shadow-xs">
         <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
@@ -88,7 +88,7 @@ export function LoginView() {
               useGradient
               aria-hidden="true"
             />
-            <span className="font-display font-bold text-lg tracking-tight bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] bg-clip-text text-transparent">
+            <span className="font-display font-bold text-lg tracking-tight bg-linear-to-r from-brand-start via-brand-mid to-brand-end bg-clip-text text-transparent">
               Kannadi
             </span>
           </div>
@@ -110,7 +110,7 @@ export function LoginView() {
             transition={{ duration: 0.28 }}
             className="max-w-xl mx-auto space-y-8 text-center"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200/80 text-[#ff5864] text-xs font-bold">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200/80 text-brand text-xs font-bold">
               <MirrorIcon
                 className="w-3.5 h-3.5"
                 useGradient
@@ -120,9 +120,9 @@ export function LoginView() {
             </div>
 
             <div className="space-y-3">
-              <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.25] text-slate-900">
+              <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-tight text-slate-900">
                 The Hunt for the
-                <span className="block bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] bg-clip-text text-transparent">
+                <span className="block bg-linear-to-r from-brand-start via-brand-mid to-brand-end bg-clip-text text-transparent">
                   Campus Icon
                 </span>
                 of GPMGCM
@@ -172,7 +172,7 @@ export function LoginView() {
                     className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-[#ff5864]">
+                      <div className="w-10 h-10 rounded-2xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand">
                         <Icon className="w-5 h-5" aria-hidden="true" />
                       </div>
                       <span className="font-mono text-xs font-bold text-slate-300">
@@ -210,7 +210,7 @@ export function LoginView() {
               {TRUST_PILLARS.map(({ title, description, icon: Icon }) => (
                 <li key={title} className="flex items-start gap-3">
                   <Icon
-                    className="w-5 h-5 text-[#ff5864] shrink-0 mt-0.5"
+                    className="w-5 h-5 text-brand shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <div className="space-y-0.5">

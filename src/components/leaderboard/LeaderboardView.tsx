@@ -118,8 +118,8 @@ export function LeaderboardView() {
         key={p.id}
         type="button"
         onClick={() => setSelectedPhoto({ profile: p, rank })}
-        className={`w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#ff5864] ${rowStyle} ${
-          isCurrentUser ? "ring-2 ring-[#ff5864]/40" : ""
+        className={`w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition cursor-pointer group focus:outline-none focus:ring-2 focus:ring-brand ${rowStyle} ${
+          isCurrentUser ? "ring-2 ring-brand/40" : ""
         }`}
       >
         {/* Rank Badge */}
@@ -145,7 +145,7 @@ export function LeaderboardView() {
               {p.name}
             </p>
             {isCurrentUser && (
-              <span className="px-1.5 py-0.5 rounded-md bg-rose-50 text-[#ff5864] border border-rose-200 text-[10px] font-bold shrink-0">
+              <span className="px-1.5 py-0.5 rounded-md bg-brand-50 text-brand border border-brand-200 text-[10px] font-bold shrink-0">
                 You
               </span>
             )}
@@ -184,7 +184,7 @@ export function LeaderboardView() {
               onClick={() => setSelectedDept(dept)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                 selectedDept === dept
-                  ? "bg-linear-to-r from-[#fd297b] to-[#ff5864] text-white font-extrabold shadow-md shadow-rose-500/20"
+                  ? "bg-linear-to-r from-brand-start to-brand-mid text-white font-extrabold shadow-md shadow-brand-500/20"
                   : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200 shadow-sm"
               }`}
             >

@@ -102,13 +102,13 @@ export function AdminDashboard() {
   // Access Denied Screen if user is not an admin
   if (!profile?.is_admin) {
     return (
-      <div className="min-h-svh bg-slate-50 text-slate-900 flex flex-col items-center justify-center p-4 selection:bg-[#ff5864] selection:text-white">
+      <div className="min-h-svh bg-slate-50 text-slate-900 flex flex-col items-center justify-center p-4 selection:bg-brand selection:text-white">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="max-w-md w-full bg-white border border-slate-200 rounded-[28px] p-6 sm:p-8 text-center space-y-5 shadow-xl shadow-slate-200/80"
         >
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 border border-rose-200 text-[#ff5864] flex items-center justify-center">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-brand-50 border border-brand-200 text-brand flex items-center justify-center">
             <Lock className="w-7 h-7" />
           </div>
 
@@ -139,12 +139,12 @@ export function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-svh bg-slate-50 text-slate-900 flex flex-col selection:bg-[#ff5864] selection:text-white">
+    <div className="min-h-svh bg-slate-50 text-slate-900 flex flex-col selection:bg-brand selection:text-white">
       <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-8 pb-28">
         {/* Centered Tab Header */}
         <div className="relative flex items-center justify-center">
           <h1 className="flex items-center justify-center gap-2 font-bold text-lg sm:text-xl tracking-tight text-slate-900">
-            <Shield className="w-5 h-5 text-rose-600" aria-hidden="true" />
+            <Shield className="w-5 h-5 text-brand-600" aria-hidden="true" />
             <span>Admin</span>
           </h1>
 
@@ -155,7 +155,7 @@ export function AdminDashboard() {
             title="Refresh Metrics"
           >
             <RefreshCw
-              className={`w-4 h-4 ${isRefreshing ? "animate-spin text-[#ff5864]" : ""}`}
+              className={`w-4 h-4 ${isRefreshing ? "animate-spin text-brand" : ""}`}
             />
           </button>
         </div>
@@ -176,7 +176,7 @@ export function AdminDashboard() {
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-1">
-            <div className="flex items-center space-x-1.5 text-[#ff5864] text-xs font-bold">
+            <div className="flex items-center space-x-1.5 text-brand text-xs font-bold">
               <Activity className="w-3.5 h-3.5" />
               <span>Total Votes</span>
             </div>
@@ -221,7 +221,7 @@ export function AdminDashboard() {
             onClick={() => setActiveTab("users")}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center space-x-1.5 ${
               activeTab === "users"
-                ? "bg-linear-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20"
+                ? "bg-linear-to-r from-brand-start to-brand-mid text-white shadow-md shadow-brand-500/20"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
@@ -233,7 +233,7 @@ export function AdminDashboard() {
             onClick={() => setActiveTab("settings")}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center space-x-1.5 ${
               activeTab === "settings"
-                ? "bg-linear-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20"
+                ? "bg-linear-to-r from-brand-start to-brand-mid text-white shadow-md shadow-brand-500/20"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
@@ -245,7 +245,7 @@ export function AdminDashboard() {
             onClick={() => setActiveTab("audit")}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center space-x-1.5 ${
               activeTab === "audit"
-                ? "bg-linear-to-r from-[#fd297b] to-[#ff5864] text-white shadow-md shadow-rose-500/20"
+                ? "bg-linear-to-r from-brand-start to-brand-mid text-white shadow-md shadow-brand-500/20"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >

@@ -218,7 +218,7 @@ export function ProfileSetup() {
           {/* Photo Upload Zone */}
           <div className="space-y-1.5">
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Profile Photo <span className="text-[#ff5864]">*</span>
+              Profile Photo <span className="text-brand">*</span>
             </label>
 
             <input
@@ -232,7 +232,7 @@ export function ProfileSetup() {
             <div
               className={`relative border-2 border-dashed rounded-2xl p-4 transition-all flex flex-col items-center justify-center select-none overflow-hidden ${
                 previewUrl
-                  ? "border-[#ff5864]/50 bg-slate-50"
+                  ? "border-brand/50 bg-slate-50"
                   : "border-slate-300 hover:border-slate-400 bg-slate-50/50 hover:bg-slate-50 cursor-pointer"
               }`}
               onClick={() => {
@@ -241,7 +241,7 @@ export function ProfileSetup() {
             >
               {isProcessingImage ? (
                 <div className="py-8 flex flex-col items-center space-y-2">
-                  <Loader2 className="w-7 h-7 text-[#ff5864] animate-spin" />
+                  <Loader2 className="w-7 h-7 text-brand animate-spin" />
                   <span className="text-xs text-slate-500 font-medium">
                     Processing cropped photo...
                   </span>
@@ -249,7 +249,7 @@ export function ProfileSetup() {
               ) : previewUrl ? (
                 <div className="flex flex-col items-center space-y-3 w-full">
                   {/* Fixed 1:1 square preview */}
-                  <div className="relative w-36 aspect-square rounded-2xl overflow-hidden border-2 border-[#ff5864]/40 shadow-lg group">
+                  <div className="relative w-36 aspect-square rounded-2xl overflow-hidden border-2 border-brand/40 shadow-lg group">
                     <img
                       src={previewUrl}
                       alt="Uploaded preview"
@@ -271,7 +271,7 @@ export function ProfileSetup() {
                         onClick={() => setIsCropModalOpen(true)}
                         className="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer flex items-center space-x-1"
                       >
-                        <Crop className="w-3 h-3 text-[#ff5864]" />
+                        <Crop className="w-3 h-3 text-brand" />
                         <span>Adjust Crop</span>
                       </button>
                     )}
@@ -297,7 +297,7 @@ export function ProfileSetup() {
                 </div>
               ) : (
                 <div className="py-6 flex flex-col items-center text-center space-y-2">
-                  <div className="w-12 h-12 rounded-2xl bg-[#ff5864]/10 text-[#ff5864] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-brand/10 text-brand flex items-center justify-center">
                     <Camera className="w-6 h-6" />
                   </div>
                   <div>
@@ -316,21 +316,21 @@ export function ProfileSetup() {
           {/* Full Name */}
           <div className="space-y-1">
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Full Name <span className="text-[#ff5864]">*</span>
+              Full Name <span className="text-brand">*</span>
             </label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#ff5864] text-sm text-slate-900 outline-none transition font-display font-medium"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-brand text-sm text-slate-900 outline-none transition font-display font-medium"
             />
           </div>
 
           {/* Admission No. */}
           <div className="space-y-1">
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Admission No. <span className="text-[#ff5864]">*</span>
+              Admission No. <span className="text-brand">*</span>
             </label>
             <input
               type="text"
@@ -343,7 +343,7 @@ export function ProfileSetup() {
                 setAdmissionNo(e.target.value.replace(/\D/g, "").slice(0, 4))
               }
               placeholder="e.g. 2245"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#ff5864] text-sm text-slate-900 font-mono outline-none transition font-medium"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-brand text-sm text-slate-900 font-mono outline-none transition font-medium"
             />
           </div>
 
@@ -353,7 +353,7 @@ export function ProfileSetup() {
               htmlFor={deptId}
               className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
             >
-              Department <span className="text-[#ff5864]">*</span>
+              Department <span className="text-brand">*</span>
             </label>
             <div className="relative">
               <select
@@ -361,7 +361,7 @@ export function ProfileSetup() {
                 required
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className={`w-full appearance-none px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#ff5864] text-sm outline-none transition font-display font-medium cursor-pointer ${
+                className={`w-full appearance-none px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-brand text-sm outline-none transition font-display font-medium cursor-pointer ${
                   department ? "text-slate-900" : "text-slate-400"
                 }`}
               >
@@ -386,9 +386,9 @@ export function ProfileSetup() {
             <button
               type="submit"
               disabled={isSubmitting || isProcessingImage || !compressedBlob}
-              className={`w-full min-h-12 px-5 rounded-2xl font-display text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2 ${
+              className={`w-full min-h-12 px-5 rounded-2xl font-display text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${
                 !isSubmitting && !isProcessingImage && compressedBlob
-                  ? "bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white shadow-lg shadow-[#ff5864]/25 cursor-pointer"
+                  ? "bg-linear-to-r from-brand-start via-brand-mid to-brand-end hover:opacity-95 text-white shadow-lg shadow-brand/25 cursor-pointer"
                   : "bg-slate-100 text-slate-400 cursor-not-allowed"
               }`}
             >

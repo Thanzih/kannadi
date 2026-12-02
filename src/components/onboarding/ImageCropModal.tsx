@@ -478,7 +478,7 @@ export function ImageCropModal({
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2.5">
-              <div className="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200 text-[#ff5864] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-brand-50 border border-brand-200 text-brand flex items-center justify-center">
                 <Crop className="w-4 h-4" aria-hidden="true" />
               </div>
               <div>
@@ -498,7 +498,7 @@ export function ImageCropModal({
               type="button"
               onClick={onClose}
               aria-label="Close crop dialog"
-              className="p-2 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2"
+              className="p-2 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -514,7 +514,7 @@ export function ImageCropModal({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerEnd}
             onPointerCancel={handlePointerEnd}
-            className="relative w-full h-[340px] sm:h-[380px] bg-slate-950 rounded-2xl overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing touch-none focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2"
+            className="relative w-full h-[340px] sm:h-[380px] bg-slate-950 rounded-2xl overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing touch-none focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
           >
             {/* The Image (no CSS transform transition so panning/pinching is 1:1 responsive) */}
             <img
@@ -581,7 +581,7 @@ export function ImageCropModal({
               <button
                 type="button"
                 onClick={resetView}
-                className="text-[11px] text-[#ff5864] hover:underline flex items-center space-x-1 cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2 rounded"
+                className="text-[11px] text-brand hover:underline flex items-center space-x-1 cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 rounded"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
                 <span>Reset</span>
@@ -607,7 +607,7 @@ export function ImageCropModal({
                 step={(maxZoom - minZoom) / 100 || 0.01}
                 value={zoom}
                 onChange={(e) => zoomAtPoint(Number(e.target.value))}
-                className="flex-1 accent-[#ff5864] h-1.5 bg-slate-200 rounded-lg cursor-pointer"
+                className="flex-1 accent-brand h-1.5 bg-slate-200 rounded-lg cursor-pointer"
               />
 
               <button
@@ -635,7 +635,7 @@ export function ImageCropModal({
             <button
               type="button"
               onClick={handleApplyCrop}
-              className="min-h-11 py-2.5 px-4 rounded-xl bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white font-bold text-xs transition shadow-md shadow-rose-500/20 flex items-center justify-center space-x-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2"
+              className="min-h-11 py-2.5 px-4 rounded-xl bg-linear-to-r from-brand-start via-brand-mid to-brand-end hover:opacity-95 text-white font-bold text-xs transition shadow-md shadow-brand-500/20 flex items-center justify-center space-x-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
             >
               <Check className="w-4 h-4" aria-hidden="true" />
               <span>Apply Crop</span>

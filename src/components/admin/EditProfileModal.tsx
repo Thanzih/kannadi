@@ -198,7 +198,7 @@ export function EditProfileModal({
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-rose-50 text-[#ff5864] border border-rose-200 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-2xl bg-brand-50 text-brand border border-brand-200 flex items-center justify-center">
                 <Pencil className="w-4 h-4" aria-hidden="true" />
               </div>
               <div>
@@ -238,7 +238,7 @@ export function EditProfileModal({
                 htmlFor={nameId}
                 className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
               >
-                Full Name <span className="text-[#ff5864]">*</span>
+                Full Name <span className="text-brand">*</span>
               </label>
               <input
                 id={nameId}
@@ -246,7 +246,7 @@ export function EditProfileModal({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#ff5864] text-sm text-slate-900 outline-none transition font-display font-medium"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-brand text-sm text-slate-900 outline-none transition font-display font-medium"
               />
             </div>
 
@@ -255,7 +255,7 @@ export function EditProfileModal({
                 htmlFor={collegeIdInputId}
                 className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
               >
-                Admission No. <span className="text-[#ff5864]">*</span>
+                Admission No. <span className="text-brand">*</span>
               </label>
               <input
                 id={collegeIdInputId}
@@ -269,7 +269,7 @@ export function EditProfileModal({
                   setAdmissionNo(e.target.value.replace(/\D/g, "").slice(0, 4))
                 }
                 placeholder="e.g. 2245"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#ff5864] text-sm text-slate-900 font-mono outline-none transition font-medium"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-brand text-sm text-slate-900 font-mono outline-none transition font-medium"
               />
             </div>
 
@@ -278,7 +278,7 @@ export function EditProfileModal({
                 htmlFor={deptId}
                 className="block text-xs font-bold text-slate-700 uppercase tracking-wider"
               >
-                Department <span className="text-[#ff5864]">*</span>
+                Department <span className="text-brand">*</span>
               </label>
               <div className="relative">
                 <select
@@ -286,7 +286,7 @@ export function EditProfileModal({
                   required
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full appearance-none px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#ff5864] text-sm text-slate-900 outline-none transition font-display font-medium cursor-pointer"
+                  className="w-full appearance-none px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-brand text-sm text-slate-900 outline-none transition font-display font-medium cursor-pointer"
                 >
                   <option value="" disabled>
                     Select department
@@ -316,7 +316,7 @@ export function EditProfileModal({
                 type="checkbox"
                 checked={isOptedIn}
                 onChange={(e) => setIsOptedIn(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 accent-[#ff5864] cursor-pointer"
+                className="h-4 w-4 rounded border-slate-300 accent-brand cursor-pointer"
               />
             </div>
 
@@ -332,7 +332,7 @@ export function EditProfileModal({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 min-h-11 py-2.5 rounded-xl bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white text-xs font-bold transition shadow-lg shadow-[#ff5864]/20 flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
+                className="flex-1 min-h-11 py-2.5 rounded-xl bg-linear-to-r from-brand-start via-brand-mid to-brand-end hover:opacity-95 text-white text-xs font-bold transition shadow-lg shadow-brand/20 flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <Loader2

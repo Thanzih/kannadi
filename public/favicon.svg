@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="url(#favicon-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <defs>
     <linearGradient id="favicon-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fd297b" />
-      <stop offset="50%" stop-color="#ff5864" />
-      <stop offset="100%" stop-color="#ff655b" />
+      <stop offset="0%" stop-color="#c99700" />
+      <stop offset="50%" stop-color="#e0a800" />
+      <stop offset="100%" stop-color="#f2b705" />
     </linearGradient>
   </defs>
   <circle cx="12" cy="12" r="10" />

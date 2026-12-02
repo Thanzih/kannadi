@@ -49,7 +49,7 @@ export function PhotoInspectModal({ target, isOpen, onClose }: PhotoInspectModal
               href={target.photo_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#ff5864] hover:underline inline-flex items-center space-x-1 font-bold"
+              className="text-brand hover:underline inline-flex items-center space-x-1 font-bold"
             >
               <span>View Source</span>
               <ExternalLink className="w-3 h-3" />

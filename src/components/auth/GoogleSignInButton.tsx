@@ -26,13 +26,13 @@ export function GoogleSignInButton({
       type="button"
       onClick={onSignIn}
       disabled={isSigningIn}
-      className={`font-display font-bold transition flex items-center justify-center cursor-pointer active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2 ${
+      className={`font-display font-bold transition flex items-center justify-center cursor-pointer active:scale-[0.99] disabled:opacity-75 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${
         isCompact
           ? "min-h-9 px-3.5 py-1.5 rounded-xl text-xs gap-2"
           : "w-full min-h-12 py-3.5 px-5 rounded-2xl text-sm gap-3"
       } ${
         isGradient
-          ? "bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white shadow-lg shadow-[#ff5864]/25"
+          ? "bg-linear-to-r from-brand-start via-brand-mid to-brand-end hover:opacity-95 text-white shadow-lg shadow-brand/25"
           : "bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 shadow-sm hover:shadow-md"
       } ${className}`}
     >
@@ -40,7 +40,7 @@ export function GoogleSignInButton({
         <>
           <Loader2
             className={`w-4 h-4 animate-spin shrink-0 ${
-              isGradient ? "text-white" : "text-[#ff5864]"
+              isGradient ? "text-white" : "text-brand"
             }`}
             aria-hidden="true"
           />

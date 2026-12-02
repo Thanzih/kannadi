@@ -303,7 +303,7 @@ export const VoteSlider = forwardRef<VoteSliderHandle, VoteSliderProps>(
           {leaningSlot && (
             <div
               aria-hidden="true"
-              className="absolute rounded-xl pointer-events-none transition-opacity duration-100 bg-linear-to-r from-[#fd297b]/20 via-[#ff5864]/30 to-[#ff655b]/40"
+              className="absolute rounded-xl pointer-events-none transition-opacity duration-100 bg-linear-to-r from-brand-start/20 via-brand-mid/30 to-brand-end/40"
               style={
                 isVertical
                   ? {
@@ -344,8 +344,8 @@ export const VoteSlider = forwardRef<VoteSliderHandle, VoteSliderProps>(
               commitVote("A");
             }}
             aria-label={`Crown ${candidateAName}`}
-            className={`relative z-10 w-12 h-12 rounded-xl flex items-center justify-center transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2 ${
-              leaningSlot === "A" ? "bg-rose-50/90" : ""
+            className={`relative z-10 w-12 h-12 rounded-xl flex items-center justify-center transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${
+              leaningSlot === "A" ? "bg-brand-50/90" : ""
             }`}
           />
 
@@ -359,8 +359,8 @@ export const VoteSlider = forwardRef<VoteSliderHandle, VoteSliderProps>(
               commitVote("B");
             }}
             aria-label={`Crown ${candidateBName}`}
-            className={`relative z-10 w-12 h-12 rounded-xl flex items-center justify-center transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2 ${
-              leaningSlot === "B" ? "bg-rose-50/90" : ""
+            className={`relative z-10 w-12 h-12 rounded-xl flex items-center justify-center transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${
+              leaningSlot === "B" ? "bg-brand-50/90" : ""
             }`}
           />
 
@@ -382,14 +382,14 @@ export const VoteSlider = forwardRef<VoteSliderHandle, VoteSliderProps>(
                 ? { type: "tween", duration: 0 }
                 : { type: "spring", stiffness: 520, damping: 30, mass: 0.7 }
             }
-            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-14 h-14 rounded-xl flex items-center justify-center shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2 ${
+            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-14 h-14 rounded-xl flex items-center justify-center shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${
               isDragging
-                ? "cursor-grabbing shadow-xl shadow-rose-500/35"
-                : "cursor-grab shadow-rose-500/25"
+                ? "cursor-grabbing shadow-xl shadow-brand-500/35"
+                : "cursor-grab shadow-brand-500/25"
             } ${
               isNearCommit || committedSlot
-                ? "bg-linear-to-br from-amber-400 via-[#ff5864] to-[#fd297b] text-white ring-4 ring-rose-500/25"
-                : "bg-linear-to-br from-[#fd297b] via-[#ff5864] to-[#ff655b] text-white hover:shadow-xl hover:shadow-rose-500/30"
+                ? "bg-linear-to-br from-amber-400 via-brand-mid to-brand-start text-white ring-4 ring-brand-500/25"
+                : "bg-linear-to-br from-brand-start via-brand-mid to-brand-end text-white hover:shadow-xl hover:shadow-brand-500/30"
             }`}
           >
             <Crown

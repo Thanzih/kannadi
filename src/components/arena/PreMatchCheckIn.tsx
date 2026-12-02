@@ -38,8 +38,8 @@ export function PreMatchCheckIn({
     >
       <div className="relative bg-white border border-slate-200/90 rounded-4xl p-6 sm:p-8 shadow-xl shadow-slate-200/60 flex flex-col items-center text-center gap-5">
         {/* Date Pill */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50/80 border border-rose-100 text-[#ff5864] text-[11px] font-bold tracking-wide uppercase whitespace-nowrap">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#ff5864] animate-pulse shrink-0" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50/80 border border-brand-100 text-brand text-[11px] font-bold tracking-wide uppercase whitespace-nowrap">
+          <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse shrink-0" />
           <span>{todayLabel}</span>
         </div>
 
@@ -47,7 +47,7 @@ export function PreMatchCheckIn({
         <div className="relative flex items-center justify-center my-1">
           <div
             aria-hidden="true"
-            className="absolute -inset-4 rounded-full bg-linear-to-tr from-[#fd297b]/20 via-[#ff5864]/15 to-amber-300/20 blur-xl pointer-events-none"
+            className="absolute -inset-4 rounded-full bg-linear-to-tr from-brand-start/20 via-brand-mid/15 to-amber-300/20 blur-xl pointer-events-none"
           />
           <div className="relative w-16 h-16 rounded-3xl bg-slate-50 border border-slate-100 shadow-sm flex items-center justify-center">
             <MirrorIcon className="w-9 h-9" useGradient />
@@ -111,7 +111,7 @@ export function PreMatchCheckIn({
         <button
           type="button"
           onClick={onStart}
-          className="w-full min-h-12 py-3.5 px-5 rounded-2xl bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white font-extrabold text-sm transition shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 cursor-pointer active:scale-98 focus-visible:outline-2 focus-visible:outline-[#ff5864] focus-visible:outline-offset-2"
+          className="w-full min-h-12 py-3.5 px-5 rounded-2xl bg-linear-to-r from-brand-start via-brand-mid to-brand-end hover:opacity-95 text-white font-extrabold text-sm transition shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2 cursor-pointer active:scale-98 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
         >
           <span>{isResuming ? "Resume Voting" : "Enter Voting Booth"}</span>
           <ArrowRight className="w-4 h-4" />

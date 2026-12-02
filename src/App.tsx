@@ -25,7 +25,7 @@ function AppContent() {
           <MirrorIcon className="w-14 h-14" useGradient />
         </div>
         <div className="flex items-center space-x-2 text-xs text-slate-500 font-medium">
-          <Loader2 className="w-4 h-4 animate-spin text-[#ff5864]" />
+          <Loader2 className="w-4 h-4 animate-spin text-brand" />
           <span>Entering Kannadi...</span>
         </div>
       </div>
@@ -47,7 +47,7 @@ function AppContent() {
 
   // 4. Authenticated & Profile Active -> Main App Shell with Bottom Navigation
   return (
-    <div className="min-h-svh h-svh bg-slate-50 text-slate-900 flex flex-col overflow-hidden selection:bg-[#ff5864] selection:text-white">
+    <div className="min-h-svh h-svh bg-slate-50 text-slate-900 flex flex-col overflow-hidden selection:bg-brand selection:text-white">
       {/* Top Brand Header */}
       <header className="sticky top-0 z-30 shrink-0 border-b border-slate-200/80 bg-white/90 backdrop-blur-md shadow-xs">
         <div className="max-w-md sm:max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
@@ -56,14 +56,14 @@ function AppContent() {
             className="flex items-center space-x-2.5 cursor-pointer select-none"
           >
             <MirrorIcon className="w-7 h-7" useGradient />
-            <span className="font-display font-bold text-lg tracking-tight bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] bg-clip-text text-transparent">
+            <span className="font-display font-bold text-lg tracking-tight bg-linear-to-r from-brand-start via-brand-mid to-brand-end bg-clip-text text-transparent">
               Kannadi
             </span>
           </div>
 
           {profile.is_admin && (
             <div className="flex items-center space-x-2">
-              <span className="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[#ff5864] text-[10px] font-bold uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded-full bg-brand-50 border border-brand-200 text-brand text-[10px] font-bold uppercase tracking-wider">
                 Admin
               </span>
             </div>
@@ -94,7 +94,7 @@ function AppContent() {
             onClick={() => setActiveTab("arena")}
             className={`flex flex-col items-center justify-center space-y-1 transition cursor-pointer ${
               activeTab === "arena"
-                ? "text-[#ff5864] scale-105"
+                ? "text-brand scale-105"
                 : "text-slate-400 hover:text-slate-600"
             }`}
           >
@@ -134,7 +134,7 @@ function AppContent() {
               onClick={() => setActiveTab("admin")}
               className={`flex flex-col items-center justify-center space-y-1 transition cursor-pointer ${
                 activeTab === "admin"
-                  ? "text-rose-600 scale-105"
+                  ? "text-brand-600 scale-105"
                   : "text-slate-400 hover:text-slate-600"
               }`}
             >

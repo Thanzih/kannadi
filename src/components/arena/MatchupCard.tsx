@@ -96,8 +96,8 @@ export function MatchupCard({
         onSelect && !disabled ? 'cursor-pointer' : ''
       } ${
         isWinner || isTargeted
-          ? 'border-[#ff5864] ring-2 ring-[#ff5864]/50 shadow-rose-500/25'
-          : 'border-slate-200/90 hover:border-[#ff5864]/70'
+          ? 'border-brand ring-2 ring-brand/50 shadow-brand-500/25'
+          : 'border-slate-200/90 hover:border-brand/70'
       }`}
     >
       {/* Full-Bleed 1:1 Square Image */}
@@ -117,7 +117,7 @@ export function MatchupCard({
         <motion.div
           initial={{ opacity: 0, scale: 0.7 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-amber-400 via-[#ff5864] to-[#fd297b] text-white flex items-center justify-center shadow-lg shadow-rose-500/35 pointer-events-none"
+          className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-amber-400 via-brand-mid to-brand-start text-white flex items-center justify-center shadow-lg shadow-brand-500/35 pointer-events-none"
         >
           <Crown className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.4} />
         </motion.div>

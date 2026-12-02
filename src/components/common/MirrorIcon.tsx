@@ -26,9 +26,9 @@ export function MirrorIcon({
       {useGradient && (
         <defs>
           <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#fd297b" />
-            <stop offset="50%" stopColor="#ff5864" />
-            <stop offset="100%" stopColor="#ff655b" />
+            <stop offset="0%" stopColor="var(--color-brand-start)" />
+            <stop offset="50%" stopColor="var(--color-brand-mid)" />
+            <stop offset="100%" stopColor="var(--color-brand-end)" />
           </linearGradient>
         </defs>
       )}

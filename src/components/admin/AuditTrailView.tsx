@@ -296,7 +296,7 @@ export function AuditTrailView({ profiles = [] }: AuditTrailViewProps) {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-base font-black text-slate-900 flex items-center space-x-2">
-            <Shield className="w-4 h-4 text-[#ff5864]" />
+            <Shield className="w-4 h-4 text-brand" />
             <span>Administrative Audit Trail</span>
           </h3>
           <p className="text-xs text-slate-500 font-medium">
@@ -310,7 +310,7 @@ export function AuditTrailView({ profiles = [] }: AuditTrailViewProps) {
           className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-900 shadow-sm transition cursor-pointer"
           title="Refresh audit trail"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#ff5864]' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-brand' : ''}`} />
         </button>
       </div>
 
@@ -323,7 +323,7 @@ export function AuditTrailView({ profiles = [] }: AuditTrailViewProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by admin, affected user, or reason..."
-            className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:border-[#ff5864] outline-none shadow-sm transition"
+            className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:border-brand outline-none shadow-sm transition"
           />
         </div>
 

@@ -263,7 +263,7 @@ export function AdminSettingsView() {
   if (isLoading) {
     return (
       <div className="py-16 text-center text-xs text-slate-400 font-medium flex items-center justify-center space-x-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[#ff5864]" />
+        <Loader2 className="w-4 h-4 animate-spin text-brand" />
         <span>Loading settings...</span>
       </div>
     );
@@ -273,7 +273,7 @@ export function AdminSettingsView() {
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="space-y-1">
         <h3 className="text-lg font-black text-slate-900 flex items-center space-x-2">
-          <Sliders className="w-5 h-5 text-[#ff5864]" />
+          <Sliders className="w-5 h-5 text-brand" />
           <span>Platform Governance Settings</span>
         </h3>
         <p className="text-xs text-slate-500 font-medium">
@@ -318,7 +318,7 @@ export function AdminSettingsView() {
               required
               value={topCount}
               onChange={(e) => setTopCount(Number(e.target.value))}
-              className="w-32 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-mono font-bold focus:bg-white focus:border-[#ff5864] outline-none transition"
+              className="w-32 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-mono font-bold focus:bg-white focus:border-brand outline-none transition"
             />
             <div className="flex items-center space-x-1.5">
               {[10, 20, 25].map((preset) => (
@@ -344,7 +344,7 @@ export function AdminSettingsView() {
         {/* Rounds Per Session */}
         <div className="space-y-2">
           <div className="flex items-center space-x-2 text-slate-900 font-bold text-xs uppercase tracking-wider">
-            <Play className="w-4 h-4 text-[#ff5864]" />
+            <Play className="w-4 h-4 text-brand" />
             <label htmlFor="roundsPerSession">Rounds Per Session</label>
           </div>
           <p className="text-xs text-slate-500">
@@ -362,7 +362,7 @@ export function AdminSettingsView() {
               required
               value={roundsPerSession}
               onChange={(e) => setRoundsPerSession(Number(e.target.value))}
-              className="w-32 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-mono font-bold focus:bg-white focus:border-[#ff5864] outline-none transition"
+              className="w-32 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-mono font-bold focus:bg-white focus:border-brand outline-none transition"
             />
             <div className="flex items-center space-x-1.5">
               {[10, 20, 25].map((preset) => (
@@ -372,7 +372,7 @@ export function AdminSettingsView() {
                   onClick={() => setRoundsPerSession(preset)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold border transition cursor-pointer ${
                     roundsPerSession === preset
-                      ? "bg-[#ff5864] text-white border-[#ff5864]"
+                      ? "bg-brand text-white border-brand"
                       : "bg-slate-50 text-slate-600 hover:bg-slate-100 border-slate-200"
                   }`}
                 >
@@ -417,7 +417,7 @@ export function AdminSettingsView() {
                         }
                       }}
                       autoFocus
-                      className="flex-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-[#ff5864] text-xs font-semibold text-slate-900 outline-none"
+                      className="flex-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-brand text-xs font-semibold text-slate-900 outline-none"
                     />
                     <div className="flex items-center gap-1 shrink-0">
                       <button
@@ -484,7 +484,7 @@ export function AdminSettingsView() {
                 }
               }}
               placeholder="Add department (e.g. Biomedical Engg.)"
-              className="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium placeholder-slate-400 focus:bg-white focus:border-[#ff5864] outline-none transition"
+              className="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium placeholder-slate-400 focus:bg-white focus:border-brand outline-none transition"
             />
             <button
               type="button"
@@ -501,7 +501,7 @@ export function AdminSettingsView() {
           <button
             type="submit"
             disabled={isSaving}
-            className="w-full py-3 rounded-2xl bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white font-extrabold text-xs transition shadow-md shadow-rose-500/20 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer"
+            className="w-full py-3 rounded-2xl bg-linear-to-r from-brand-start via-brand-mid to-brand-end hover:opacity-95 text-white font-extrabold text-xs transition shadow-md shadow-brand-500/20 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer"
           >
             {isSaving ? (
               <>

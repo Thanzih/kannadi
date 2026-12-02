@@ -72,7 +72,7 @@ export function ArenaView({ onViewLeaderboard }: ArenaViewProps) {
   );
 
   return (
-    <div className="flex-1 min-h-0 h-full w-full max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col gap-3 sm:gap-4 overflow-hidden selection:bg-[#ff5864] selection:text-white">
+    <div className="flex-1 min-h-0 h-full w-full max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col gap-3 sm:gap-4 overflow-hidden selection:bg-brand selection:text-white">
       {/* Centered Tagline & Progress Header (only during active duel) */}
       {phase === "playing" && (
         <>
@@ -98,7 +98,7 @@ export function ArenaView({ onViewLeaderboard }: ArenaViewProps) {
 
             <div className="w-full h-1.5 rounded-full overflow-hidden bg-slate-200/80">
               <motion.div
-                className="h-full rounded-full bg-linear-to-r from-[#fd297b] to-[#ff5864]"
+                className="h-full rounded-full bg-linear-to-r from-brand-start to-brand-mid"
                 initial={{ width: 0 }}
                 animate={{ width: `${progressPercent}%` }}
                 transition={{ duration: 0.35, ease: "easeOut" }}
@@ -117,7 +117,7 @@ export function ArenaView({ onViewLeaderboard }: ArenaViewProps) {
               <MirrorIcon className="w-14 h-14" useGradient />
             </div>
             <div className="flex items-center space-x-2 text-xs text-slate-500 font-medium">
-              <Loader2 className="w-4 h-4 animate-spin text-[#ff5864]" />
+              <Loader2 className="w-4 h-4 animate-spin text-brand" />
               <span>
                 {phase === "playing"
                   ? "Fetching campus matchup..."
@@ -145,7 +145,7 @@ export function ArenaView({ onViewLeaderboard }: ArenaViewProps) {
             animate={{ opacity: 1, scale: 1 }}
             className="max-w-md mx-auto text-center p-6 sm:p-8 rounded-[28px] bg-white border border-slate-200 shadow-xl shadow-slate-200/60 space-y-4 sm:space-y-5"
           >
-            <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-3xl bg-rose-50 border border-rose-100 flex items-center justify-center text-[#ff5864]">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-3xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand">
               <Users className="w-6 h-6 sm:w-7 sm:h-7" />
             </div>
             <div className="space-y-1.5">
@@ -163,7 +163,7 @@ export function ArenaView({ onViewLeaderboard }: ArenaViewProps) {
                   navigator.clipboard.writeText(window.location.origin);
                   alert("Invite link copied to clipboard!");
                 }}
-                className="w-full py-3 sm:py-3.5 px-4 rounded-2xl bg-linear-to-r from-[#fd297b] via-[#ff5864] to-[#ff655b] hover:opacity-95 text-white font-extrabold text-xs transition flex items-center justify-center space-x-2 cursor-pointer shadow-lg shadow-rose-500/25 active:scale-98"
+                className="w-full py-3 sm:py-3.5 px-4 rounded-2xl bg-linear-to-r from-brand-start via-brand-mid to-brand-end hover:opacity-95 text-white font-extrabold text-xs transition flex items-center justify-center space-x-2 cursor-pointer shadow-lg shadow-brand-500/25 active:scale-98"
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>Copy Invite Link</span>
